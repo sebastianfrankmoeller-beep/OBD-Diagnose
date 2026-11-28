@@ -1,0 +1,235 @@
+# Deutsche Fehlercode-Datenbank für OBD-Diagnose
+# Format: CODE|Titel|Ursache;Ursache;...|Dringlichkeit (1 niedrig, 2 mittel, 3 hoch, 4 kritisch)
+P0010|Nockenwellenversteller Einlass Bank 1 – Stromkreis gestört|Magnetventil der Nockenwellenverstellung defekt;Kabel oder Stecker beschädigt;Steuergerät|2
+P0011|Nockenwellen-Steuerzeit Einlass Bank 1 – zu früh / Systemleistung|Motoröl verschmutzt, falsche Viskosität oder zu wenig;Magnetventil Nockenwellenversteller verklebt;Steuerkette gelängt oder Zahnriemen versetzt;Nockenwellenversteller defekt|3
+P0012|Nockenwellen-Steuerzeit Einlass Bank 1 – zu spät|Motoröl verschmutzt oder Ölstand zu niedrig;Magnetventil Nockenwellenversteller verklebt;Steuerkette gelängt;Nockenwellenversteller defekt|3
+P0013|Nockenwellenversteller Auslass Bank 1 – Stromkreis gestört|Magnetventil defekt;Kabel oder Stecker beschädigt|2
+P0014|Nockenwellen-Steuerzeit Auslass Bank 1 – zu früh / Systemleistung|Ölqualität oder Ölstand;Magnetventil verklebt;Steuerkette gelängt|3
+P0015|Nockenwellen-Steuerzeit Auslass Bank 1 – zu spät|Ölqualität oder Ölstand;Magnetventil verklebt;Steuerkette gelängt|3
+P0016|Kurbelwelle/Nockenwelle Bank 1 Sensor A – Zuordnung unplausibel|Steuerkette gelängt oder übergesprungen;Zahnriemen versetzt;Kurbel- oder Nockenwellensensor defekt;Geberrad beschädigt|3
+P0017|Kurbelwelle/Nockenwelle Bank 1 Sensor B – Zuordnung unplausibel|Steuerkette gelängt;Zahnriemen versetzt;Nockenwellensensor Auslass defekt|3
+P0018|Kurbelwelle/Nockenwelle Bank 2 Sensor A – Zuordnung unplausibel|Steuerkette gelängt;Sensor defekt|3
+P0030|Lambdasondenheizung Bank 1 Sonde 1 – Regelkreis gestört|Heizelement der Sonde defekt;Sicherung oder Kabel;Steuergerät|2
+P0036|Lambdasondenheizung Bank 1 Sonde 2 – Regelkreis gestört|Heizelement der Sonde defekt;Sicherung oder Kabel|2
+P0045|Turbolader-Ladedrucksteller – Stromkreis offen|Ladedrucksteller oder Magnetventil defekt;Kabelbruch;Stecker korrodiert|3
+P0046|Turbolader-Ladedrucksteller – Bereich/Leistung|Ladedrucksteller schwergängig;Unterdruckschlauch undicht;VTG-Mechanik verkokt|3
+P0047|Turbolader-Ladedrucksteller – Spannung zu niedrig|Kurzschluss nach Masse;Steller defekt|3
+P0048|Turbolader-Ladedrucksteller – Spannung zu hoch|Kurzschluss nach Plus;Steller defekt|3
+P0069|Saugrohrdruck / Luftdruck – Korrelation unplausibel|Ladedrucksensor oder Luftdrucksensor defekt;Undichtigkeit im Ansaugtrakt;Verschmutzter Sensor|2
+P0087|Kraftstoff-Raildruck zu niedrig|Kraftstofffilter verstopft;Vorförderpumpe oder Hochdruckpumpe schwach;Raildruckregelventil defekt;Undichtigkeit / Luft im System;Leerer Tank|3
+P0088|Kraftstoff-Raildruck zu hoch|Raildruckregelventil oder Druckbegrenzungsventil defekt;Mengenregelventil hängt;Raildrucksensor defekt|3
+P0089|Kraftstoffdruckregler – Leistung unplausibel|Druckregler defekt;Kraftstofffilter;Raildrucksensor|3
+P0090|Kraftstoffdruckregler – Stromkreis gestört|Druckregler/Mengenregelventil defekt;Kabel oder Stecker|3
+P0093|Großes Kraftstoffleck erkannt|Undichte Kraftstoffleitung;Leck an Einspritzdüse oder Rail;Hochdruckpumpe undicht|4
+P0100|Luftmassenmesser – Stromkreis gestört|Luftmassenmesser defekt;Stecker oder Kabel beschädigt;Spannungsversorgung|2
+P0101|Luftmassenmesser – Messbereich/Leistung unplausibel|Luftmassenmesser verschmutzt oder gealtert;Falschluft nach dem LMM;Luftfilter verstopft;Undichter Ladeluftschlauch (Diesel);AGR-Ventil hängt offen|2
+P0102|Luftmassenmesser – Signal zu niedrig|Luftmassenmesser defekt;Kabelbruch oder Stecker lose;Falschluft|2
+P0103|Luftmassenmesser – Signal zu hoch|Luftmassenmesser defekt;Kurzschluss nach Plus;Masseproblem|2
+P0105|Saugrohr-/Ladedrucksensor – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P0106|Saugrohr-/Ladedrucksensor – Bereich/Leistung|Sensor verschmutzt oder defekt;Unterdruckleck;Undichter Ansaugtrakt|2
+P0107|Saugrohr-/Ladedrucksensor – Signal zu niedrig|Sensor defekt;Kabelbruch;Referenzspannung fehlt|2
+P0108|Saugrohr-/Ladedrucksensor – Signal zu hoch|Sensor defekt;Kurzschluss nach Plus;Ölverschmutzung am Sensor|2
+P0110|Ansauglufttemperatursensor – Stromkreis gestört|Sensor defekt (oft im LMM integriert);Kabel oder Stecker|1
+P0111|Ansauglufttemperatursensor – Bereich/Leistung|Sensor gealtert;Steckerkorrosion|1
+P0112|Ansauglufttemperatursensor – Signal zu niedrig|Kurzschluss nach Masse;Sensor defekt|1
+P0113|Ansauglufttemperatursensor – Signal zu hoch|Kabelbruch;Stecker lose;Sensor defekt|1
+P0115|Kühlmitteltemperatursensor – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P0116|Kühlmitteltemperatursensor – Bereich/Leistung|Sensor gealtert;Thermostat hängt offen;Kühlmittelstand zu niedrig|2
+P0117|Kühlmitteltemperatursensor – Signal zu niedrig|Kurzschluss nach Masse;Sensor defekt|2
+P0118|Kühlmitteltemperatursensor – Signal zu hoch|Kabelbruch;Stecker korrodiert;Sensor defekt|2
+P0120|Drosselklappen-/Pedalgeber A – Stromkreis gestört|Potentiometer verschlissen;Kabel oder Stecker;Drosselklappeneinheit defekt|3
+P0121|Drosselklappen-/Pedalgeber A – Bereich/Leistung|Drosselklappe verschmutzt;Potentiometer verschlissen|3
+P0122|Drosselklappen-/Pedalgeber A – Signal zu niedrig|Kurzschluss nach Masse;Geber defekt|3
+P0123|Drosselklappen-/Pedalgeber A – Signal zu hoch|Kurzschluss nach Plus;Masseunterbrechung;Geber defekt|3
+P0125|Kühlmitteltemperatur zu niedrig für Regelbetrieb|Thermostat hängt offen;Kühlmitteltemperatursensor defekt;Kühlmittelstand niedrig|1
+P0128|Kühlmitteltemperatur unter Thermostat-Regeltemperatur|Thermostat hängt offen oder öffnet zu früh;Kühlmitteltemperatursensor defekt;Kühlerlüfter läuft dauerhaft|1
+P0170|Gemischregelung Bank 1 – Fehlfunktion|Falschluft;Kraftstoffdruck;Luftmassenmesser;Einspritzdüsen|2
+P0171|Gemisch zu mager (Bank 1)|Falschluft (Unterdruckschläuche, Ansaugdichtung, Kurbelgehäuseentlüftung);Luftmassenmesser verschmutzt;Kraftstoffdruck zu niedrig (Pumpe, Filter);Einspritzdüsen verstopft;Abgasleck vor der Lambdasonde|2
+P0172|Gemisch zu fett (Bank 1)|Einspritzdüse undicht;Kraftstoffdruck zu hoch;Luftmassenmesser liefert zu niedrige Werte;Luftfilter verstopft;Tankentlüftungsventil hängt offen|2
+P0174|Gemisch zu mager (Bank 2)|Falschluft;Luftmassenmesser;Kraftstoffdruck zu niedrig;Einspritzdüsen|2
+P0175|Gemisch zu fett (Bank 2)|Einspritzdüse undicht;Kraftstoffdruck zu hoch;Luftmassenmesser|2
+P0180|Kraftstofftemperatursensor A – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|1
+P0190|Raildrucksensor – Stromkreis gestört|Raildrucksensor defekt;Kabel oder Stecker;Referenzspannung|3
+P0191|Raildrucksensor – Bereich/Leistung|Raildrucksensor defekt;Kraftstofffilter verstopft;Luft im Kraftstoffsystem;Druckregelventil|3
+P0192|Raildrucksensor – Signal zu niedrig|Kurzschluss nach Masse;Sensor defekt|3
+P0193|Raildrucksensor – Signal zu hoch|Kurzschluss nach Plus;Sensor defekt|3
+P0200|Einspritzventile – Stromkreis gestört|Einspritzventil defekt;Kabelbaum;Endstufe im Steuergerät|3
+P0217|Motor-Übertemperatur|Kühlmittelmangel / Leck;Wasserpumpe defekt;Thermostat hängt zu;Kühlerlüfter defekt;Zylinderkopfdichtung defekt|4
+P0219|Motor-Überdrehzahl erkannt|Verschalten (falscher Gang);Fehlerhafter Drehzahlgeber|2
+P0220|Drosselklappen-/Pedalgeber B – Stromkreis gestört|Geber verschlissen;Kabel oder Stecker|3
+P0221|Drosselklappen-/Pedalgeber B – Bereich/Leistung|Geber verschlissen;Drosselklappe verschmutzt|3
+P0222|Drosselklappen-/Pedalgeber B – Signal zu niedrig|Kurzschluss nach Masse;Geber defekt|3
+P0223|Drosselklappen-/Pedalgeber B – Signal zu hoch|Kurzschluss nach Plus;Geber defekt|3
+P0230|Kraftstoffpumpe Primärkreis – Stromkreis gestört|Kraftstoffpumpenrelais;Sicherung;Kraftstoffpumpe defekt|3
+P0234|Turbolader – Ladedruck zu hoch (Überladung)|Ladedrucksteller/VTG klemmt;Wastegate schließt nicht richtig;Unterdruckschlauch zum Steller undicht;Ladedrucksensor defekt|3
+P0235|Ladedrucksensor A – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P0236|Ladedrucksensor A – Bereich/Leistung|Sensor verschmutzt (Öl);Undichtigkeit im Ladeluftsystem;Sensor defekt|2
+P0237|Ladedrucksensor A – Signal zu niedrig|Kurzschluss nach Masse;Sensor defekt|2
+P0238|Ladedrucksensor A – Signal zu hoch|Kurzschluss nach Plus;Sensor defekt|2
+P0243|Wastegate-Magnetventil A – Stromkreis gestört|Magnetventil defekt;Kabel oder Stecker|2
+P0245|Wastegate-Magnetventil A – Signal zu niedrig|Kurzschluss nach Masse;Ventil defekt|2
+P0246|Wastegate-Magnetventil A – Signal zu hoch|Kurzschluss nach Plus;Ventil defekt|2
+P0251|Einspritzpumpe Mengensteuerung A – Fehlfunktion|Mengenregelventil defekt;Kabel;Hochdruckpumpe|3
+P0299|Turbolader – Ladedruck zu niedrig (Unterladung)|Undichter Ladeluftschlauch oder Ladeluftkühler;VTG-Verstellung verkokt oder schwergängig;Unterdruckschlauch / Unterdruckdose undicht;Turbolader verschlissen;AGR-Ventil hängt offen;Verstopfter Partikelfilter|3
+P0300|Zufällige / mehrere Verbrennungsaussetzer erkannt|Zündkerzen oder Zündspulen (Benziner);Falschluft;Kraftstoffdruck zu niedrig;Einspritzdüsen;Kompressionsverlust;Verunreinigter Kraftstoff|3
+P0315|Kurbelwellen-Geberrad – Lernwerte nicht gelernt|Nach Austausch von Steuergerät oder Sensor nicht angelernt;Geberrad beschädigt|1
+P0320|Zünd-/Drehzahlgeber – Stromkreis gestört|Drehzahlgeber defekt;Kabel oder Stecker;Geberrad verschmutzt|3
+P0325|Klopfsensor 1 (Bank 1) – Stromkreis gestört|Klopfsensor defekt;Kabelbruch;Falsches Anzugsmoment des Sensors|2
+P0326|Klopfsensor 1 (Bank 1) – Bereich/Leistung|Sensor lose oder defekt;Tatsächliches Klopfen (schlechter Kraftstoff)|2
+P0327|Klopfsensor 1 (Bank 1) – Signal zu niedrig|Kabel oder Stecker;Sensor defekt|2
+P0328|Klopfsensor 1 (Bank 1) – Signal zu hoch|Kurzschluss;Sensor defekt|2
+P0330|Klopfsensor 2 (Bank 2) – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P0335|Kurbelwellensensor A – Stromkreis gestört|Kurbelwellensensor defekt;Kabel oder Stecker;Geberrad beschädigt oder verschmutzt|3
+P0336|Kurbelwellensensor A – Bereich/Leistung|Sensor defekt;Luftspalt falsch;Geberrad beschädigt;Metallspäne am Sensor|3
+P0337|Kurbelwellensensor A – Signal zu niedrig|Kurzschluss nach Masse;Sensor defekt|3
+P0338|Kurbelwellensensor A – Signal zu hoch|Kurzschluss nach Plus;Sensor defekt|3
+P0340|Nockenwellensensor A (Bank 1) – Stromkreis gestört|Nockenwellensensor defekt;Kabel oder Stecker;Steuerzeiten verstellt|3
+P0341|Nockenwellensensor A (Bank 1) – Bereich/Leistung|Sensor defekt;Steuerkette/Zahnriemen versetzt;Geberrad beschädigt|3
+P0342|Nockenwellensensor A (Bank 1) – Signal zu niedrig|Kurzschluss nach Masse;Sensor defekt|3
+P0343|Nockenwellensensor A (Bank 1) – Signal zu hoch|Kurzschluss nach Plus;Sensor defekt|3
+P0345|Nockenwellensensor A (Bank 2) – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|3
+P0365|Nockenwellensensor B (Bank 1) – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|3
+P0380|Glühkerzen / Vorglühanlage – Stromkreis A gestört|Eine oder mehrere Glühkerzen defekt;Glühzeitsteuergerät oder Relais defekt;Kabel oder Stecker korrodiert;Sicherung|2
+P0381|Vorglühkontrollleuchte – Stromkreis gestört|Kontrollleuchte oder Kabel;Kombiinstrument|1
+P0382|Glühkerzen / Vorglühanlage – Stromkreis B gestört|Glühkerze defekt;Glühzeitsteuergerät|2
+P0383|Glühzeitsteuergerät – Stromkreis zu niedrig|Glühzeitsteuergerät defekt;Kurzschluss|2
+P0384|Glühzeitsteuergerät – Stromkreis zu hoch|Glühzeitsteuergerät defekt;Kurzschluss nach Plus|2
+P0400|Abgasrückführung (AGR) – Durchfluss fehlerhaft|AGR-Ventil verkokt oder klemmt;AGR-Kühler verstopft;Unterdruck- oder Stellerproblem|2
+P0401|Abgasrückführung (AGR) – Durchfluss zu gering|AGR-Ventil verkokt oder klemmt geschlossen;AGR-Kanäle / Ansaugbrücke verrußt;AGR-Kühler verstopft;Luftmassenmesser misst falsch;Viele Kurzstrecken|2
+P0402|Abgasrückführung (AGR) – Durchfluss zu hoch|AGR-Ventil hängt offen;AGR-Steller defekt;Positionssensor fehlerhaft|2
+P0403|AGR-Ventil – Steuerstromkreis gestört|AGR-Ventil defekt;Kabel oder Stecker;Endstufe Steuergerät|2
+P0404|AGR-Ventil – Bereich/Leistung|AGR-Ventil verkokt oder schwergängig;Positionssensor;Steller defekt|2
+P0405|AGR-Positionssensor A – Signal zu niedrig|Sensor im AGR-Ventil defekt;Kurzschluss nach Masse|2
+P0406|AGR-Positionssensor A – Signal zu hoch|Sensor im AGR-Ventil defekt;Kurzschluss nach Plus|2
+P0409|AGR-Positionssensor A – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P0410|Sekundärluftsystem – Fehlfunktion|Sekundärluftpumpe defekt;Rückschlagventil;Relais|1
+P0411|Sekundärluftsystem – falscher Durchfluss|Sekundärluftpumpe schwach;Kombiventil hängt;Schläuche undicht|1
+P0420|Katalysator Bank 1 – Wirkungsgrad unter Schwellwert|Katalysator gealtert oder beschädigt;Lambdasonde nach Kat defekt;Abgasleck;Vorangegangene Zündaussetzer|2
+P0421|Vorkatalysator Bank 1 – Wirkungsgrad unter Schwellwert|Vorkatalysator gealtert;Lambdasonde defekt|2
+P0430|Katalysator Bank 2 – Wirkungsgrad unter Schwellwert|Katalysator gealtert;Lambdasonde nach Kat defekt;Abgasleck|2
+P0440|Tankentlüftungssystem – Fehlfunktion|Tankdeckel undicht;Aktivkohlefilter;Schläuche undicht;Ventile|1
+P0441|Tankentlüftungssystem – falscher Spüldurchfluss|Tankentlüftungsventil defekt;Schlauch undicht oder verstopft|1
+P0442|Tankentlüftungssystem – kleines Leck erkannt|Tankdeckel nicht richtig zu;Dichtung des Tankdeckels;Undichter Schlauch;Aktivkohlefilter|1
+P0443|Tankentlüftungsventil – Stromkreis gestört|Ventil defekt;Kabel oder Stecker|1
+P0446|Tankentlüftung Belüftungsventil – Steuerung gestört|Belüftungsventil defekt oder verstopft;Kabel|1
+P0455|Tankentlüftungssystem – großes Leck erkannt|Tankdeckel fehlt oder offen;Abgerissener Schlauch;Aktivkohlefilter beschädigt|1
+P0456|Tankentlüftungssystem – sehr kleines Leck erkannt|Tankdeckel-Dichtung;Haarriss in Schlauch|1
+P0457|Tankentlüftungssystem – Leck (Tankdeckel lose/fehlt)|Tankdeckel nicht fest verschlossen|1
+P0460|Tankgeber – Stromkreis gestört|Tankgeber defekt;Kabel oder Stecker|1
+P0462|Tankgeber – Signal zu niedrig|Kurzschluss;Tankgeber defekt|1
+P0463|Tankgeber – Signal zu hoch|Kabelbruch;Tankgeber defekt|1
+P0470|Abgasdrucksensor – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P0471|Abgasdrucksensor – Bereich/Leistung|Sensor oder Schlauch verstopft;Sensor defekt|2
+P0480|Kühlerlüfter 1 – Steuerstromkreis gestört|Lüfterrelais oder Lüftersteuergerät;Lüftermotor defekt;Sicherung;Kabel|3
+P0481|Kühlerlüfter 2 – Steuerstromkreis gestört|Lüfterrelais;Lüftermotor;Kabel|3
+P0487|AGR-Drosselklappe – Steuerstromkreis gestört|Steller defekt;Kabel oder Stecker|2
+P0489|AGR-Steuerstromkreis – Spannung zu niedrig|Kurzschluss nach Masse;AGR-Ventil defekt|2
+P0490|AGR-Steuerstromkreis – Spannung zu hoch|Kurzschluss nach Plus;AGR-Ventil defekt|2
+P0500|Geschwindigkeitssensor A – Fehlfunktion|Raddrehzahl- oder Tachosensor defekt;Kabel;ABS-Steuergerät|2
+P0501|Geschwindigkeitssensor A – Bereich/Leistung|Sensor verschmutzt oder defekt;Falsche Reifengröße|2
+P0504|Bremslichtschalter A/B – Korrelation unplausibel|Bremslichtschalter defekt oder falsch eingestellt;Kabel|2
+P0505|Leerlaufregelung – Fehlfunktion|Drosselklappe verschmutzt;Leerlaufsteller defekt;Falschluft|2
+P0506|Leerlaufdrehzahl zu niedrig|Drosselklappe verschmutzt;Leerlaufsteller;Falschluft|2
+P0507|Leerlaufdrehzahl zu hoch|Falschluft;Drosselklappe hängt;Leerlaufsteller|2
+P0520|Öldrucksensor/-schalter – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|3
+P0521|Öldrucksensor/-schalter – Bereich/Leistung|Ölstand zu niedrig;Ölpumpe schwach;Sensor defekt;Falsches Motoröl|3
+P0522|Öldrucksensor/-schalter – Signal zu niedrig|Ölstand oder Öldruck zu niedrig;Kurzschluss;Sensor defekt|3
+P0523|Öldrucksensor/-schalter – Signal zu hoch|Kabelbruch;Sensor defekt|2
+P0524|Öldruck zu niedrig|Ölstand zu niedrig;Ölpumpe defekt;Ölsieb verstopft;Lagerverschleiß;Öldrucksensor|4
+P0530|Klimaanlagen-Drucksensor – Stromkreis gestört|Drucksensor defekt;Kältemittel fehlt;Kabel|1
+P0560|Bordspannung – Fehlfunktion|Batterie schwach;Lichtmaschine/Regler;Masseverbindung|2
+P0562|Bordspannung zu niedrig|Batterie schwach oder alt;Lichtmaschine lädt nicht;Keilrippenriemen rutscht;Schlechte Masse|2
+P0563|Bordspannung zu hoch|Laderegler der Lichtmaschine defekt;Fremdstart mit zu hoher Spannung|3
+P0571|Bremslichtschalter A – Stromkreis gestört|Bremslichtschalter defekt;Kabel oder Stecker|2
+P0600|Serielle Kommunikation – Fehlfunktion|CAN-Bus-Störung;Steuergerät;Steckverbindung|2
+P0601|Steuergerät – Prüfsummenfehler im Speicher|Motorsteuergerät defekt;Fehlgeschlagenes Software-Update|3
+P0602|Steuergerät – Programmierfehler|Steuergerät nicht oder falsch codiert|3
+P0603|Steuergerät – Erhaltungsspeicher (KAM) fehlerhaft|Batterie wurde abgeklemmt oder war leer;Steuergerät defekt|1
+P0604|Steuergerät – RAM-Fehler|Motorsteuergerät defekt|3
+P0605|Steuergerät – ROM-Fehler|Motorsteuergerät defekt|3
+P0606|Steuergerät – Prozessorfehler|Motorsteuergerät defekt;Spannungsversorgung/Masse;Software|3
+P0607|Steuergerät – Leistung unplausibel|Motorsteuergerät;Spannungsversorgung|3
+P0615|Anlasserrelais – Stromkreis gestört|Anlasserrelais defekt;Kabel oder Stecker|2
+P0620|Generator – Steuerstromkreis gestört|Lichtmaschine/Regler defekt;Kabel zur Lichtmaschine|2
+P0627|Kraftstoffpumpe – Steuerstromkreis offen|Pumpenrelais oder -steuergerät;Kabelbruch;Kraftstoffpumpe defekt|3
+P0641|Sensor-Referenzspannung A – Stromkreis offen|Kurzschluss in einem angeschlossenen Sensor;Kabelbaum;Steuergerät|3
+P0642|Sensor-Referenzspannung A – zu niedrig|Kurzschluss nach Masse in einem Sensor oder Kabel|3
+P0643|Sensor-Referenzspannung A – zu hoch|Kurzschluss nach Plus|3
+P0650|Motorkontrollleuchte (MIL) – Steuerstromkreis gestört|Kontrollleuchte oder Kabel;Kombiinstrument|1
+P0651|Sensor-Referenzspannung B – Stromkreis offen|Kurzschluss in einem angeschlossenen Sensor;Kabelbaum|3
+P0652|Sensor-Referenzspannung B – zu niedrig|Kurzschluss nach Masse|3
+P0653|Sensor-Referenzspannung B – zu hoch|Kurzschluss nach Plus|3
+P0670|Glühzeitsteuergerät – Stromkreis gestört|Glühzeitsteuergerät defekt;Kabel oder Stecker;Sicherung|2
+P0685|Hauptrelais Motorsteuerung – Steuerstromkreis offen|Hauptrelais defekt;Kabel;Zündschloss|3
+P0700|Getriebesteuerung – Fehler gespeichert (MIL angefordert)|Fehler im Getriebesteuergerät gespeichert – Getriebesteuergerät separat auslesen|2
+P0705|Wählhebelsensor (PRNDL) – Stromkreis gestört|Wählhebelschalter verstellt oder defekt;Kabel|2
+P0710|Getriebeöltemperatursensor – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P0715|Getriebe-Eingangsdrehzahlsensor – Stromkreis gestört|Sensor defekt;Kabel;Mechanischer Getriebeschaden|3
+P0720|Getriebe-Ausgangsdrehzahlsensor – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|3
+P0725|Motordrehzahl-Eingang Getriebe – Stromkreis gestört|Drehzahlsignal fehlt;Kabel;CAN|2
+P0730|Getriebe – falsches Übersetzungsverhältnis|Getriebeöl zu wenig oder alt;Kupplungen/Bremsbänder verschlissen;Magnetventile;Mechanischer Schaden|3
+P0740|Wandlerüberbrückungskupplung – Stromkreis gestört|Magnetventil defekt;Kabel;Getriebeöl|2
+P0741|Wandlerüberbrückungskupplung – Leistung / hängt offen|Getriebeöl alt;Wandlerkupplung verschlissen;Magnetventil|2
+P0750|Schaltmagnetventil A – Fehlfunktion|Magnetventil defekt;Kabel;Getriebeöl verschmutzt|3
+P0755|Schaltmagnetventil B – Fehlfunktion|Magnetventil defekt;Kabel;Getriebeöl verschmutzt|3
+P0760|Schaltmagnetventil C – Fehlfunktion|Magnetventil defekt;Kabel;Getriebeöl verschmutzt|3
+P0765|Schaltmagnetventil D – Fehlfunktion|Magnetventil defekt;Kabel;Getriebeöl verschmutzt|3
+P0780|Getriebe – Schaltfehler|Getriebeöl;Magnetventile;Mechanischer Getriebeschaden|3
+P0810|Kupplungsstellung – Steuerfehler|Kupplungsstellungssensor;Kupplungssteller (automatisiertes Schaltgetriebe)|2
+P0830|Kupplungspedalschalter A – Stromkreis gestört|Kupplungsschalter defekt oder verstellt;Kabel|1
+P0840|Getriebeöldrucksensor A – Stromkreis gestört|Sensor defekt;Kabel;Getriebeöldruck|3
+P0850|Park-/Neutral-Schalter – Stromkreis gestört|Schalter defekt oder verstellt;Kabel|1
+P0A80|Hybridbatterie – Austausch erforderlich|Zellen der Hochvoltbatterie gealtert oder ungleichmäßig;Batteriekühlung|3
+P0AA6|Hochvoltsystem – Isolationsfehler|Isolationsfehler in Hochvoltkomponente oder Kabel;Feuchtigkeit|4
+P2002|Partikelfilter Bank 1 – Wirkungsgrad unter Schwellwert|Partikelfilter beschädigt oder ausgeräumt;Differenzdrucksensor oder Schläuche defekt|3
+P2003|Partikelfilter Bank 2 – Wirkungsgrad unter Schwellwert|Partikelfilter beschädigt;Differenzdrucksensor|3
+P2004|Saugrohrklappen Bank 1 – klemmen offen|Saugrohrklappen verkokt oder Gestänge gebrochen;Steller defekt|2
+P2008|Saugrohrklappen-Steuerung Bank 1 – Stromkreis offen|Steller defekt;Kabel oder Stecker|2
+P2015|Saugrohrklappen-Positionssensor Bank 1 – Bereich/Leistung|Klappen verkokt;Gestänge gebrochen;Sensor defekt|2
+P2031|Abgastemperatursensor 2 (Bank 1) – Stromkreis gestört|Sensor defekt;Kabel oder Stecker (Hitzeschaden)|2
+P2032|Abgastemperatursensor 2 (Bank 1) – Signal zu niedrig|Kurzschluss;Sensor defekt|2
+P2033|Abgastemperatursensor 2 (Bank 1) – Signal zu hoch|Kabelbruch;Sensor defekt|2
+P2047|AdBlue-Dosierventil (Bank 1) – Stromkreis offen|Dosierventil defekt;Kabel oder Stecker|3
+P20EE|SCR-Katalysator Bank 1 – Wirkungsgrad unter Schwellwert|AdBlue-Qualität schlecht;Dosierventil verstopft oder kristallisiert;NOx-Sensor defekt;SCR-Kat gealtert|3
+P2100|Drosselklappen-Stellmotor – Stromkreis offen|Stellmotor defekt;Kabel oder Stecker|3
+P2101|Drosselklappen-Stellmotor – Bereich/Leistung|Drosselklappe verschmutzt oder schwergängig;Stellmotor defekt|3
+P2106|Drosselklappensteuerung – Leistungsbegrenzung (Notlauf)|Fehler in Drosselklappe oder Fahrpedal;Spannungsversorgung|3
+P2108|Drosselklappensteuerung – Modul-Leistung|Drosselklappeneinheit;Steuergerät|3
+P2110|Drosselklappensteuerung – erzwungene Drehzahlbegrenzung|Fehler in Drosselklappe oder Pedal|3
+P2111|Drosselklappen-Stellsystem – klemmt offen|Drosselklappe verschmutzt oder vereist;Stellmotor|3
+P2112|Drosselklappen-Stellsystem – klemmt geschlossen|Drosselklappe verschmutzt;Stellmotor|3
+P2118|Drosselklappen-Stellmotor – Strom außerhalb Bereich|Stellmotor schwergängig;Kabel|3
+P2119|Drosselklappengehäuse – Bereich/Leistung|Drosselklappe verschmutzt;Stellmotor;Rückstellfeder|3
+P2122|Fahrpedalgeber D – Signal zu niedrig|Fahrpedalmodul defekt;Kabel oder Stecker|3
+P2123|Fahrpedalgeber D – Signal zu hoch|Fahrpedalmodul defekt;Kurzschluss|3
+P2127|Fahrpedalgeber E – Signal zu niedrig|Fahrpedalmodul defekt;Kabel oder Stecker|3
+P2128|Fahrpedalgeber E – Signal zu hoch|Fahrpedalmodul defekt;Kurzschluss|3
+P2135|Drosselklappen-/Pedalgeber A/B – Spannungen unplausibel|Drosselklappeneinheit oder Pedal defekt;Kabel|3
+P2138|Fahrpedalgeber D/E – Spannungen unplausibel|Fahrpedalmodul defekt;Stecker korrodiert|3
+P2177|Gemisch zu mager außerhalb Leerlauf (Bank 1)|Luftmassenmesser;Kraftstoffdruck;Falschluft;Einspritzdüsen|2
+P2178|Gemisch zu fett außerhalb Leerlauf (Bank 1)|Einspritzdüse undicht;Luftmassenmesser;Kraftstoffdruck|2
+P2187|Gemisch zu mager im Leerlauf (Bank 1)|Falschluft (Schläuche, Kurbelgehäuseentlüftung);Ansaugdichtung|2
+P2188|Gemisch zu fett im Leerlauf (Bank 1)|Einspritzdüse undicht;Tankentlüftungsventil hängt offen|2
+P2195|Lambdasonde Bank 1 Sonde 1 – Signal hängt mager|Lambdasonde defekt;Falschluft;Abgasleck|2
+P2196|Lambdasonde Bank 1 Sonde 1 – Signal hängt fett|Lambdasonde defekt;Einspritzdüse undicht|2
+P2226|Luftdrucksensor – Stromkreis gestört|Sensor (meist im Steuergerät) defekt|2
+P2227|Luftdrucksensor – Bereich/Leistung|Sensor defekt;Steuergerät|2
+P2237|Lambdasonde Bank 1 Sonde 1 – Pumpstromkreis offen|Lambdasonde defekt;Kabel oder Stecker|2
+P2243|Lambdasonde Bank 1 Sonde 1 – Referenzspannung offen|Lambdasonde defekt;Kabel|2
+P2263|Turbo-/Ladesystem – Leistung unplausibel|Undichter Ladeluftschlauch;VTG/Wastegate schwergängig;Turbolader verschlissen;Ladedrucksensor|3
+P2279|Ansaugsystem – Leck (Falschluft) erkannt|Undichter Ansaugschlauch;Dichtung der Ansaugbrücke;Kurbelgehäuseentlüftung|2
+P2413|Abgasrückführung – Systemleistung unplausibel|AGR-Ventil verkokt;AGR-Kühler;Luftmassenmesser|2
+P242F|Partikelfilter – Aschebeladung zu hoch|Partikelfilter am Ende der Lebensdauer (Asche lässt sich nicht freibrennen);Hoher Ölverbrauch;Falsches Motoröl (kein Low-SAPS)|3
+P2452|Partikelfilter-Differenzdrucksensor A – Stromkreis gestört|Sensor defekt;Kabel oder Stecker|2
+P2453|Partikelfilter-Differenzdrucksensor A – Bereich/Leistung|Druckschläuche vertauscht, verstopft oder abgerutscht;Sensor defekt;Partikelfilter stark beladen|2
+P2454|Partikelfilter-Differenzdrucksensor A – Signal zu niedrig|Druckschlauch abgerutscht oder gerissen;Sensor defekt|2
+P2455|Partikelfilter-Differenzdrucksensor A – Signal zu hoch|Partikelfilter verstopft;Schlauch verstopft;Sensor defekt|3
+P2458|Partikelfilter – Regenerationsdauer überschritten|Regeneration wiederholt abgebrochen (Kurzstrecke);Abgastemperatursensor;Hoher Rußeintrag|3
+P2459|Partikelfilter – Regenerationshäufigkeit zu hoch|Hoher Rußeintrag (AGR, Einspritzdüsen, Turbo);Differenzdrucksensor misst falsch|2
+P2463|Partikelfilter – Rußbeladung zu hoch|Viele Kurzstrecken, Regeneration nicht möglich;AGR-Ventil oder Einspritzdüsen verursachen viel Ruß;Differenzdrucksensor fehlerhaft;Turbolader ölt|3
+P2562|Turbolader-Stellungssensor – Stromkreis gestört|Stellungssensor/Steller defekt;Kabel oder Stecker|3
+P2563|Turbolader-Stellungssensor – Bereich/Leistung|VTG-Verstellung verkokt;Steller defekt|3
+P2610|Steuergerät – interner Motor-Aus-Timer|Steuergerät;Spannungsversorgung im Nachlauf|1
+P2BAD|NOx-Überschreitung – Ursache unbekannt|AGR- oder SCR-System;NOx-Sensor;AdBlue-Qualität|3
+U0001|CAN-Bus (High Speed) – Kommunikationsfehler|Leitungsunterbrechung oder Kurzschluss im CAN-Bus;Defektes Steuergerät stört den Bus;Stecker korrodiert|3
+U0073|Steuergeräte-Kommunikationsbus A – Bus aus|CAN-Bus kurzgeschlossen;Defektes Steuergerät;Spannungseinbruch|3
