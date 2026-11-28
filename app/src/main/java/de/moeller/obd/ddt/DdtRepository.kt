@@ -10,6 +10,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.zip.ZipInputStream
 
 data class DdtFileInfo(
@@ -94,6 +96,7 @@ class DdtRepository(private val context: Context) {
     }
 
     fun displayName(uri: Uri): String {
+        if (uri.scheme == "file") return uri.lastPathSegment ?: "datei"
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) return c.getString(0) ?: "datei"
         }
@@ -155,5 +158,85 @@ class DdtRepository(private val context: Context) {
             }
         }
         count
+    }
+
+    /** Zuletzt verwendeter Download-Link (für „Aktualisieren"). */
+    var lastUrl: String
+        get() = context.getSharedPreferences("ddt", Context.MODE_PRIVATE).getString("url", "") ?: ""
+        set(v) { context.getSharedPreferences("ddt", Context.MODE_PRIVATE).edit().putString("url", v).apply() }
+
+    /** Wandelt Teilen-Links von Google Drive / Dropbox / OneDrive in direkte Download-Links um. */
+    fun directLink(raw: String): String {
+        val u = raw.trim()
+        Regex("drive\\.google\\.com/(?:file/d/|open\\?id=|uc\\?id=)([\\w-]+)").find(u)?.let {
+            return "https://drive.usercontent.google.com/download?id=${it.groupValues[1]}&export=download&confirm=t"
+        }
+        if ("dropbox.com" in u) return u.replace("dl=0", "dl=1").let { if ("dl=1" in it) it else it + (if ("?" in it) "&" else "?") + "dl=1" }
+        if ("1drv.ms" in u || "onedrive.live.com" in u) return if ("download=1" in u) u else u + (if ("?" in u) "&" else "?") + "download=1"
+        return u
+    }
+
+    /** Lädt eine Datei (ecu.zip, XML oder JSON) aus dem Internet in den Cache. */
+    suspend fun download(rawUrl: String, progress: (Long, Long) -> Unit): File = withContext(Dispatchers.IO) {
+        var url = URL(directLink(rawUrl))
+        var conn: HttpURLConnection
+        var hops = 0
+        while (true) {
+            conn = (url.openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = 20000; readTimeout = 60000
+                setRequestProperty("User-Agent", "OBD-Diagnose")
+            }
+            val code = conn.responseCode
+            if (code in 300..399 && hops < 8) {
+                val loc = conn.getHeaderField("Location") ?: break
+                url = URL(url, loc); hops++; conn.disconnect(); continue
+            }
+            if (code !in 200..299) throw IllegalStateException("Server antwortet mit HTTP $code")
+            break
+        }
+        val total = conn.contentLengthLong
+        val type = conn.contentType ?: ""
+        val name = url.path.substringAfterLast('/').ifBlank { "download" }
+        val ext = when {
+            name.endsWith(".zip", true) || "zip" in type -> ".zip"
+            name.endsWith(".json", true) || "json" in type -> ".json"
+            name.endsWith(".xml", true) || "xml" in type -> ".xml"
+            else -> ""
+        }
+        val dir = File(context.cacheDir, "ddt_download").apply { deleteRecursively(); mkdirs() }
+        val tmp = File(dir, "download.bin")
+        conn.inputStream.use { inp ->
+            tmp.outputStream().use { out ->
+                val buf = ByteArray(64 * 1024); var done = 0L; var last = 0L
+                while (true) {
+                    val n = inp.read(buf); if (n < 0) break
+                    out.write(buf, 0, n); done += n
+                    if (done - last > 256 * 1024) { progress(done, total); last = done }
+                }
+                progress(done, total)
+            }
+        }
+        conn.disconnect()
+        // Typ am Inhalt erkennen, falls Name/Content-Type nichts sagen
+        val head = tmp.inputStream().use { val b = ByteArray(64); val n = it.read(b); String(b, 0, maxOf(n, 0), Charsets.ISO_8859_1) }
+        val finalExt = when {
+            head.startsWith("PK") -> ".zip"
+            ext.isNotEmpty() -> ext
+            head.trimStart().startsWith("{") -> ".json"
+            head.trimStart().startsWith("<") -> if (head.contains("<html", true) || head.contains("<!DOCTYPE html", true))
+                throw IllegalStateException("Der Link liefert eine Webseite statt der Datei. Bitte einen direkten Download-Link verwenden.") else ".xml"
+            else -> throw IllegalStateException("Unbekanntes Dateiformat")
+        }
+        val target = File(dir, "ddt_import$finalExt")
+        tmp.renameTo(target)
+        target
+    }
+
+    /** Vorauswahl der Trafic-III-Steuergeräte (Projekt X82, CAN/UDS) aus der ecu.zip. */
+    fun traficSelection(entries: List<DdtZipEntry>, codes: Set<String>): List<DdtZipEntry> {
+        val x82 = entries.filter { e -> e.projects.any { it.startsWith("X82") } && !e.protocol.contains("KWP", true) }
+        val byCode = x82.filter { it.address in codes }
+        return byCode.ifEmpty { x82 }
     }
 }

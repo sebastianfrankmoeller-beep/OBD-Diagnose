@@ -57,6 +57,34 @@ fun DdtScreen() {
     var zipUri by remember { mutableStateOf<Uri?>(null) }
     var zipEntries by remember { mutableStateOf<List<DdtZipEntry>?>(null) }
     var info by remember { mutableStateOf<String?>(null) }
+    var link by remember { mutableStateOf(repo.lastUrl) }
+
+    fun downloadAndImport(url: String) {
+        if (url.isBlank()) { info = "Bitte zuerst einen Link einfügen."; return }
+        working = "Lade herunter …"; info = null
+        scope.launch {
+            runCatching {
+                val file = repo.download(url) { done, total ->
+                    working = if (total > 0) "Lade herunter … ${done * 100 / total} % (${done / 1048576} MB)" else "Lade herunter … ${done / 1048576} MB"
+                }
+                repo.lastUrl = url.trim()
+                val uri = Uri.fromFile(file)
+                if (file.name.endsWith(".zip")) {
+                    working = "Datenbank wird gelesen …"
+                    val all = repo.readZipIndex(uri)
+                    val chosen = repo.traficSelection(all, RenaultEcus.trafic3.map { it.code }.toSet())
+                    if (chosen.isEmpty()) throw IllegalStateException("Keine Trafic-III-Steuergeräte (X82) in der Datenbank gefunden.")
+                    val n = repo.importFromZip(uri, chosen) { k -> working = "Importiere Trafic-Steuergeräte: $k / ${chosen.size}" }
+                    file.delete()
+                    "$n Trafic-Steuergeräte-Dateien automatisch importiert."
+                } else {
+                    val f = repo.importSingle(uri); file.delete()
+                    "${f.ecuName} importiert."
+                }
+            }.onSuccess { info = it }.onFailure { info = "Fehler: ${it.message}" }
+            working = null
+        }
+    }
 
     val pickZip = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -86,12 +114,18 @@ fun DdtScreen() {
                 Text(
                     "Die Steuergeräte-Beschreibungen (Messwerte, Codierparameter) stammen aus der DDT-Datenbank von Renault. " +
                         "Sie ist urheberrechtlich geschützt und wird deshalb nicht mit der App ausgeliefert. " +
-                        "Wenn du sie hast (z. B. als ecu.zip für DDT4All oder als XML-Dateien), lade sie hier einmalig vom Handy. " +
-                        "Danach funktioniert alles offline.",
+                        "Füge den Link zu deiner ecu.zip ein (direkter Download, Google Drive, Dropbox oder OneDrive). " +
+                        "Die App lädt sie herunter und importiert die Trafic-III-Steuergeräte automatisch. Danach funktioniert alles offline.",
                     style = MaterialTheme.typography.bodySmall
                 )
+                OutlinedTextField(link, { link = it }, label = { Text("Link zur ecu.zip") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                Button(onClick = { downloadAndImport(link) }, enabled = working == null, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                    Text(if (files.isEmpty()) "Herunterladen und für Trafic importieren" else "Neu laden / aktualisieren")
+                }
+                Text("Oder vom Handy:", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 10.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                    Button(onClick = { pickZip.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream", "*/*")) },
+                    OutlinedButton(onClick = { pickZip.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream", "*/*")) },
                         enabled = working == null) { Text("ecu.zip importieren") }
                     OutlinedButton(onClick = { pickFiles.launch(arrayOf("text/xml", "application/xml", "application/json", "*/*")) },
                         enabled = working == null) { Text("XML/JSON-Dateien") }
