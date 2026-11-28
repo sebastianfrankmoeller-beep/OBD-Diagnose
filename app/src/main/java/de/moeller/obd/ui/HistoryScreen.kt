@@ -161,7 +161,7 @@ fun HistoryScreen() {
 
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
-        title = { Text("${selected.size} Einträge aus der Historie löschen?") },
+        title = { Text("${selected.size} Einträge aus dem Verlauf löschen?") },
         text = { Text("Gelöschte Einträge und ihre Sicherungen sind danach weg. Das Fahrzeug selbst wird nicht verändert.") },
         confirmButton = { TextButton(onClick = { app.history.delete(selected); selected = emptySet(); confirmDelete = false }) { Text("Löschen") } },
         dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } }

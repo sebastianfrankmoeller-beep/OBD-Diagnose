@@ -108,7 +108,7 @@ fun DesignScreen() {
             Badge("Mittel", severityColor(de.moeller.obd.dtc.Severity.MEDIUM))
         }
         TextButton(onClick = { set(ThemeSettings()) }, modifier = Modifier.fillMaxWidth()) { Text("Auf Standard zurücksetzen") }
-        Text("Jede Design-Änderung landet beim Verlassen in der Historie und lässt sich dort zurücksetzen.",
+        Text("Jede Design-Änderung landet beim Verlassen im Verlauf und lässt sich dort zurücksetzen.",
             style = MaterialTheme.typography.bodySmall)
     }
 }

@@ -382,6 +382,37 @@ class ObdSession(
 
     fun cancelScan() { scanJob?.cancel() }
 
+    /**
+     * Liest eine Liste von Kennungen aus einem Steuergerät (für den Assistenten).
+     * Liefert die positiven Antworten (Anfrage → Hex) oder wirft eine Exception mit verständlichem Text.
+     */
+    suspend fun readDidList(ecu: RenaultEcu, cmds: List<String>, progress: (Int, Int) -> Unit): Map<String, String> {
+        val elm = obd?.elm ?: throw IllegalStateException("Nicht mit dem Auto verbunden.")
+        val hits = LinkedHashMap<String, String>()
+        try {
+            busMutex.withLock {
+                elm.setTarget(ecu.tx, ecu.rx)
+                if (elm.request("3E00", 1500) == null && elm.request("3E01", 1500) == null)
+                    throw IllegalStateException("Dieses Steuergerät antwortet nicht. Ist die Zündung an?")
+                var silent = 0
+                for ((i, c) in cmds.withIndex()) {
+                    val r = elm.request(c, 600)
+                    if (r == null) silent++ else silent = 0
+                    if (r != null && r.isNotEmpty() && r[0] == c.substring(0, 2).toInt(16) + 0x40) hits[c] = DdtCodec.bytesToHex(r)
+                    if (i % 8 == 0) progress(i + 1, cmds.size)
+                    if (i % 40 == 39) elm.request("3E00", 600)
+                    if (silent >= 25) throw IllegalStateException("Die Verbindung zum Auto ist abgerissen. Bitte nochmal versuchen.")
+                }
+                progress(cmds.size, cmds.size)
+                elm.resetTarget()
+            }
+        } catch (e: Exception) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { runCatching { busMutex.withLock { elm.resetTarget() } } }
+            throw e
+        }
+        return hits
+    }
+
     // ---------------- DDT ----------------
 
     fun readDdt(fileId: String, request: DdtRequest) {

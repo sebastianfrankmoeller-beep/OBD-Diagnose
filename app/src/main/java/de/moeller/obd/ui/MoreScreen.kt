@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,18 +38,21 @@ private data class MoreItem(val id: String, val title: String, val subtitle: Str
 
 private val items = listOf(
     MoreItem("vehicles", "Fahrzeuge", "Deine hinterlegten Fahrzeuge", Icons.Filled.DirectionsCar),
-    MoreItem("history", "Historie", "Fehler, Löschungen, Änderungen – mit Zurücksetzen", Icons.Filled.History),
-    MoreItem("status", "Fahrzeugstatus", "Readiness, Fahrgestellnummer, unterstützte Werte", Icons.Filled.FactCheck),
+    MoreItem("finder", "Einstellung herausfinden", "Assistent: findet, wo dein Trafic z. B. Follow-me-home speichert", Icons.Filled.Tune),
+    MoreItem("history", "Verlauf", "Gelesene und gelöschte Fehler, Änderungen – mit Zurücksetzen", Icons.Filled.History),
+    MoreItem("status", "Fahrzeugstatus", "Bereit für die AU?, Fahrgestellnummer", Icons.Filled.FactCheck),
     MoreItem("design", "Design", "Farben, Hell/Dunkel, Schriftgröße, Ecken", Icons.Filled.Palette),
-    MoreItem("ddt", "Renault-Daten", "Eingebauter Trafic-Datensatz, eigene DDT-Dateien", Icons.Filled.Storage),
+    MoreItem("ddt", "Renault-Daten", "Nur Expertenmodus: Datensätze und eigene Dateien", Icons.Filled.Storage),
     MoreItem("about", "Über", "Version und Hinweise", Icons.Filled.Info)
 )
 
 @Composable
 fun MoreScreen(sub: String?, onSub: (String?) -> Unit) {
     if (sub == null) {
+        val expert = isExpert()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             for (it in items) {
+                if (it.id == "ddt" && !expert) continue
                 Row(Modifier.fillMaxWidth().clickable { onSub(it.id) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(it.icon, null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(16.dp))
@@ -57,6 +62,18 @@ fun MoreScreen(sub: String?, onSub: (String?) -> Unit) {
                     }
                 }
                 HorizontalDivider()
+            }
+            val settings = App.instance.settings
+            Row(Modifier.fillMaxWidth().clickable { settings.setTheme(settings.theme.value.copy(expert = !expert)) }.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Build, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Expertenmodus", style = MaterialTheme.typography.titleMedium)
+                    Text("Zeigt technische Details, Codierung und den freien Scanner", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.Switch(expert, { settings.setTheme(settings.theme.value.copy(expert = it)) })
             }
         }
         return
@@ -72,6 +89,7 @@ fun MoreScreen(sub: String?, onSub: (String?) -> Unit) {
             "status" -> StatusScreen()
             "design" -> DesignScreen()
             "ddt" -> DdtScreen()
+            "finder" -> SettingFinder()
             else -> AboutScreen()
         }
     }

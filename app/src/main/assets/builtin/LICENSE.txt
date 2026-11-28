@@ -1,5 +1,0 @@
-Die Dateien builtin_*.json beruhen auf den Signalsets von OBDb (https://github.com/OBDb,
-Repositories "Renault-Trafic" und "Renault"), lizenziert unter CC BY-SA 4.0
-(https://creativecommons.org/licenses/by-sa/4.0/).
-Änderungen: Auswahl der Trafic-III-Steuergeräte, Übersetzung ins Deutsche, Umwandlung ins
-DDT4All-JSON-Format (tools/obdb_convert.py). Diese abgeleiteten Dateien stehen ebenfalls unter CC BY-SA 4.0.

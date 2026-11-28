@@ -100,14 +100,14 @@ private fun EcuList(onOpen: (RenaultEcu) -> Unit, openMore: (String) -> Unit) {
         item {
             SectionCard("Renault Trafic III – Steuergeräte") {
                 Text(
-                    "Liest Fehler aus allen Steuergeräten (Motor, ABS/ESP, Airbag, UCH, Kombiinstrument, Klima …), " +
-                        "auch die herstellerspezifischen B-, C- und U-Codes.",
+                    "Prüft alle Steuergeräte deines Trafic (Motor, ABS/ESP, Airbag, Bordnetz, Tacho, Klima …) auf Fehler, " +
+                        "auch die, die eine normale OBD-App nicht sieht.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = { session.scanEcus() }, enabled = connected && !busy) {
-                        Icon(Icons.Filled.Search, null); Spacer(Modifier.width(6.dp)); Text("Alle scannen")
+                        Icon(Icons.Filled.Search, null); Spacer(Modifier.width(6.dp)); Text("Alle prüfen")
                     }
                     if (busy) {
                         Spacer(Modifier.width(12.dp))
@@ -148,22 +148,22 @@ private fun EcuList(onOpen: (RenaultEcu) -> Unit, openMore: (String) -> Unit) {
                             !r.reachable -> "nicht vorhanden / antwortet nicht"
                             r.dtcs.isEmpty() -> "OK, keine Fehler"
                             else -> "${r.dtcs.size} Fehler: " + r.dtcs.take(3).joinToString(", ") { it.display }
-                        } + if (files > 0) " · DDT ✓" else "",
+                        },
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Text(ecu.shortName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (isExpert()) Text(ecu.shortName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             HorizontalDivider()
         }
         item {
-            SectionCard("Messwerte und Scanner") {
+            SectionCard("Messwerte") {
                 Text(
-                    "Motor, ABS/ESP, Kombi, UCH, Klima, Airbag, Lenkung und USM haben einen eingebauten Trafic-Datensatz (OBDb, über 500 Werte). " +
-                        "Tippe ein Steuergerät an: unter „Messwerte“ liest du die Werte, unter „Scanner“ findest du weitere Kennungen deines Autos.",
+                    "Tippe ein Steuergerät an. Unter „Messwerte“ findest du z. B. Rußbeladung des Partikelfilters, Raildruck, Batterie, " +
+                        "Reifendruck oder den Kilometerstand im Tacho.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                TextButton(onClick = { openMore("ddt") }) { Text("Datensätze verwalten") }
+                TextButton(onClick = { openMore("finder") }) { Text("Einstellung im Auto herausfinden") }
             }
         }
     }
@@ -185,23 +185,27 @@ private fun EcuDetail(ecu: RenaultEcu, onBack: () -> Unit, openMore: (String) ->
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var confirmClear by remember { mutableStateOf(false) }
     val profile = app.profiles.active
+    val expert = isExpert()
+    if (!expert && tab > 1) tab = 0
 
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
             Column(Modifier.weight(1f)) {
                 Text(ecu.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("${ecu.shortName} · CAN ${ecu.tx} → ${ecu.rx}", style = MaterialTheme.typography.labelSmall)
+                if (expert) Text("${ecu.shortName} · CAN ${ecu.tx} → ${ecu.rx}", style = MaterialTheme.typography.labelSmall)
             }
             if (busy) CircularProgressIndicator(Modifier.size(22.dp).padding(end = 4.dp), strokeWidth = 3.dp)
         }
         TabRow(selectedTabIndex = tab) {
             Tab(tab == 0, { tab = 0 }, text = { Text("Fehler") })
             Tab(tab == 1, { tab = 1 }, text = { Text("Messwerte") })
-            Tab(tab == 2, { tab = 2 }, text = { Text("Codierung") })
-            Tab(tab == 3, { tab = 3 }, text = { Text("Scanner") })
+            if (expert) {
+                Tab(tab == 2, { tab = 2 }, text = { Text("Codierung") })
+                Tab(tab == 3, { tab = 3 }, text = { Text("Scanner") })
+            }
         }
-        if ((tab == 1 || tab == 2) && files.size > 1) {
+        if ((tab == 1 || tab == 2) && files.size > 1 && expert) {
             FlowRow(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (f in files) FilterChip(fileId == f.id, { fileId = f.id }, label = { Text(f.ecuName, maxLines = 1) })
             }
@@ -224,7 +228,7 @@ private fun EcuDetail(ecu: RenaultEcu, onBack: () -> Unit, openMore: (String) ->
                     res == null -> Text("Noch nicht gelesen.")
                     !res.reachable -> Text("Steuergerät antwortet nicht. Entweder nicht verbaut oder Zündung aus.")
                     else -> {
-                        SectionCard("Kennung") {
+                        if (expert) SectionCard("Kennung") {
                             Text(res.ident?.summary() ?: "–", style = MaterialTheme.typography.bodySmall)
                             Text("Protokoll: ${res.protocol?.name ?: "?"}", style = MaterialTheme.typography.bodySmall)
                         }
@@ -242,7 +246,7 @@ private fun EcuDetail(ecu: RenaultEcu, onBack: () -> Unit, openMore: (String) ->
     if (confirmClear) AlertDialog(
         onDismissRequest = { confirmClear = false },
         title = { Text("Fehler in ${ecu.name} löschen?") },
-        text = { Text("Die aktuellen Fehler werden vorher in der Historie gespeichert und bleiben dort nachvollziehbar. Die Ursache wird durch das Löschen nicht behoben.") },
+        text = { Text("Die aktuellen Fehler werden vorher im Verlauf gespeichert und bleiben dort nachvollziehbar. Die Ursache wird durch das Löschen nicht behoben.") },
         confirmButton = { TextButton(onClick = { confirmClear = false; session.clearEcu(ecu) }) { Text("Löschen") } },
         dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Abbrechen") } }
     )
@@ -251,8 +255,8 @@ private fun EcuDetail(ecu: RenaultEcu, onBack: () -> Unit, openMore: (String) ->
 @Composable
 private fun NoDdt(openMore: (String) -> Unit) {
     Column(Modifier.padding(16.dp)) {
-        Text("Für dieses Steuergerät gibt es noch keine Messwert-Beschreibung. Mit dem Scanner (Tab „Scanner“) findest du heraus, welche Kennungen es liefert.")
-        TextButton(onClick = { openMore("ddt") }) { Text("Eigene DDT-Datei laden") }
+        Text("Für dieses Steuergerät sind noch keine Messwerte hinterlegt. Fehler lesen und löschen funktioniert trotzdem.")
+        if (isExpert()) TextButton(onClick = { openMore("ddt") }) { Text("Eigene DDT-Datei laden") }
     }
 }
 
@@ -331,23 +335,36 @@ private fun DdtReadList(ecu: DdtEcu, connected: Boolean) {
     val session = App.instance.session
     val results by session.ddtResults.collectAsState()
     var filter by rememberSaveable { mutableStateOf("") }
+    val expert = isExpert()
+    val quick = listOf("DPF", "Raildruck", "AGR", "Ladedruck", "Batterie", "Öl", "Temperatur", "Reifen", "Kilometer", "Tür", "Airbag")
+        .filter { q -> ecu.readRequests.any { r -> r.received.any { it.name.contains(q, true) } } }
     val reqs = ecu.readRequests.filter { filter.isBlank() || it.name.contains(filter, true) || it.received.any { i -> i.name.contains(filter, true) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            OutlinedTextField(filter, { filter = it }, label = { Text("Suchen (${ecu.readRequests.size} Abfragen)") },
+            OutlinedTextField(filter, { filter = it }, label = { Text("Wert suchen") },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
+            if (quick.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (q in quick) FilterChip(filter == q, { filter = if (filter == q) "" else q }, label = { Text(q) })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${reqs.size} Einträge. Tippe auf „Lesen“, um den aktuellen Wert zu holen. Mit + legst du ihn auf die Live-Ansicht.",
+                    style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
+                if (reqs.size in 1..40) TextButton(onClick = { reqs.forEach { session.readDdt(ecu.id, it) } }, enabled = connected) { Text("Alle lesen") }
+            }
         }
         items(reqs) { req ->
             val r = results["${ecu.id}/${req.name}"]
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(req.name, fontWeight = FontWeight.SemiBold)
-                        Text("${req.sent} · ${req.received.size} Werte", style = MaterialTheme.typography.labelSmall)
+                        Text(req.name.replace(" (ungeprüft)", ""), fontWeight = FontWeight.SemiBold)
+                        if (req.name.endsWith("(ungeprüft)")) Text("bei deinem Modell noch ungeprüft", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (expert) Text("${req.sent} · ${req.received.size} Werte", style = MaterialTheme.typography.labelSmall)
                     }
                     TextButton(onClick = { session.readDdt(ecu.id, req) }, enabled = connected) { Text("Lesen") }
                 }
-                r?.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                r?.error?.let { Text(if (expert) it else "Dieser Wert wird von deinem Auto nicht geliefert.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 r?.values?.forEach { (name, value) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
@@ -374,7 +391,7 @@ private fun CodingList(ecu: DdtEcu, connected: Boolean) {
         item {
             SectionCard {
                 Text(
-                    "Vor jeder Änderung liest die App den Originalwert und speichert ihn in der Historie. " +
+                    "Vor jeder Änderung liest die App den Originalwert und speichert ihn im Verlauf. " +
                         "Von dort lässt sich jede Änderung per Auswahl zurücksetzen. Motor aus, Zündung an, " +
                         "Batterie geladen. Änderungen an der Beleuchtung können die Betriebserlaubnis berühren.",
                     style = MaterialTheme.typography.bodySmall
@@ -452,7 +469,7 @@ private fun CodingDialog(ecu: DdtEcu, req: DdtRequest, name: String, onDismiss: 
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Wirklich schreiben?") },
-        text = { Text("$name: ${current ?: "?"} → $newValue\n\nDer Originalwert wird vorher automatisch gesichert und kann in der Historie wiederhergestellt werden.") },
+        text = { Text("$name: ${current ?: "?"} → $newValue\n\nDer Originalwert wird vorher automatisch gesichert und kann im Verlauf wiederhergestellt werden.") },
         confirmButton = {
             TextButton(onClick = {
                 confirm = false

@@ -61,7 +61,7 @@ fun StatusScreen() {
             if (connected) OutlinedButton(onClick = { session.readVin() }, modifier = Modifier.padding(top = 8.dp)) { Text("FIN erneut lesen") }
         }
 
-        SectionCard("Readiness (Abgas-Überwachungen)") {
+        SectionCard("Bereit für die AU? (Abgastests)") {
             val r = readiness
             if (r == null) {
                 Text(if (connected) "Wird gelesen …" else "–")
@@ -105,7 +105,7 @@ fun StatusScreen() {
             }
         }
 
-        if (connected) SectionCard("Unterstützte Standard-PIDs") {
+        if (connected && isExpert()) SectionCard("Unterstützte Standard-PIDs") {
             Text(
                 supported.sorted().joinToString(" ") { "%02X".format(it) }.ifEmpty { "keine Angabe" },
                 fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall

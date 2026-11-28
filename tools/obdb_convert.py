@@ -64,8 +64,11 @@ def main(src):
             e['data'][name] = d
             items[name] = {'firstbyte': head + 1 + bix // 8, 'bitoffset': bix % 8}
         nm = [n for n in items]
-        rname = nm[0] if len(nm) == 1 else f'Block {sent}: ' + ', '.join(nm[:3]) + (' …' if len(nm) > 3 else '')
-        if source != 'trafic': rname += ' (allg.)'
+        rname = nm[0] if len(nm) == 1 else ', '.join(nm[:3]) + (f' und {len(nm) - 3} weitere' if len(nm) > 3 else '')
+        if source != 'trafic': rname += ' (ungeprüft)'
+        base, k = rname, 2
+        while any(r['name'] == rname for r in e['requests']):
+            rname = f'{base} [{k}]'; k += 1
         minbytes = max(v['firstbyte'] - 1 + math.ceil((e['data'][n]['bitscount'] + v['bitoffset']) / 8) for n, v in items.items())
         e['requests'].append({'name': rname, 'sentbytes': sent, 'minbytes': minbytes,
                               'receivebyte_dataitems': items, 'sendbyte_dataitems': {}})

@@ -32,11 +32,13 @@ data class ThemeSettings(
     /** Farbige Kartenhintergründe (getönt) statt neutral. */
     val tintedCards: Boolean = true,
     /** Display während Diagnose anlassen. */
-    val keepScreenOn: Boolean = true
+    val keepScreenOn: Boolean = true,
+    /** Expertenmodus: zeigt technische Details (Kennungen, Protokolle, Codierung, Scanner). */
+    val expert: Boolean = false
 ) {
     fun toJson(): JSONObject = JSONObject().put("mode", mode.name).put("accent", accent.name)
         .put("fontSize", fontSize.name).put("corners", corners.name).put("tintedCards", tintedCards)
-        .put("keepScreenOn", keepScreenOn)
+        .put("keepScreenOn", keepScreenOn).put("expert", expert)
 
     fun describe(): String = "${mode.label}, ${accent.label}, Schrift ${fontSize.label}, Ecken ${corners.label}" +
         (if (tintedCards) ", getönte Karten" else "") + (if (keepScreenOn) ", Display an" else "")
@@ -48,7 +50,8 @@ data class ThemeSettings(
             fontSize = runCatching { FontSize.valueOf(o.optString("fontSize")) }.getOrDefault(FontSize.NORMAL),
             corners = runCatching { CornerStyle.valueOf(o.optString("corners")) }.getOrDefault(CornerStyle.ROUND),
             tintedCards = o.optBoolean("tintedCards", true),
-            keepScreenOn = o.optBoolean("keepScreenOn", true)
+            keepScreenOn = o.optBoolean("keepScreenOn", true),
+            expert = o.optBoolean("expert", false)
         )
     }
 }

@@ -119,8 +119,10 @@ fun ConnectScreen() {
                     Spacer(Modifier.height(8.dp))
                     InfoRow("Fahrzeug", profile?.name ?: "–")
                     InfoRow("Adapter", s.adapter)
-                    InfoRow("ELM-Version", s.elmVersion)
-                    InfoRow("Protokoll", s.protocol)
+                    if (isExpert()) {
+                        InfoRow("ELM-Version", s.elmVersion)
+                        InfoRow("Protokoll", s.protocol)
+                    }
                     InfoRow("Batterie", battery?.let { formatValue(it, 1) + " V" } ?: "–")
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(onClick = { session.disconnect() }) { Text("Trennen") }
@@ -168,7 +170,7 @@ fun ConnectScreen() {
                 when (type) {
                     TransportType.BLUETOOTH_LE -> {
                         Text(
-                            "Für BLE-Adapter wie Veepeak OBDCheck BLE, Vgate iCar Pro BLE oder OBDLink CX. " +
+                            "Für Bluetooth-LE-Adapter wie Veepeak OBDCheck BLE, Vgate iCar Pro BLE oder OBDLink CX. " +
                                 "Nicht in den Android-Einstellungen koppeln, sondern hier suchen.",
                             style = MaterialTheme.typography.bodySmall
                         )

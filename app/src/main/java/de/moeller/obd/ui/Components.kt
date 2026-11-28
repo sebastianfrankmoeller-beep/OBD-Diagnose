@@ -1,5 +1,9 @@
 package de.moeller.obd.ui
 
+import androidx.compose.runtime.getValue
+
+import androidx.compose.runtime.collectAsState
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -136,4 +140,11 @@ fun InfoRow(label: String, value: String) {
         Text(label, Modifier.width(150.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
+}
+
+/** true, wenn der Expertenmodus aktiv ist (technische Details anzeigen). */
+@Composable
+fun isExpert(): Boolean {
+    val t by de.moeller.obd.App.instance.settings.theme.collectAsState()
+    return t.expert
 }

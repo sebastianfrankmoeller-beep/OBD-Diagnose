@@ -97,7 +97,7 @@ fun DtcScreen() {
                     val open = r.monitors.count { !it.complete }
                     Text(
                         (if (r.milOn) "Motorkontrollleuchte AN" else "Motorkontrollleuchte aus") +
-                            " · Readiness: " + (if (open == 0) "alle Tests abgeschlossen" else "$open Test(s) offen"),
+                            " · Abgastests: " + (if (open == 0) "alle Tests abgeschlossen" else "$open Test(s) offen"),
                         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                         color = if (r.milOn) WarnOrange else MaterialTheme.colorScheme.onSurface
                     )
@@ -133,7 +133,7 @@ fun DtcScreen() {
 
         item {
             Text(
-                "Gelöschte und frühere Fehler findest du jederzeit unter „Mehr“ → „Historie“, auch ohne Verbindung zum Auto.",
+                "Gelöschte und frühere Fehler findest du jederzeit unter „Mehr“ → „Verlauf“, auch ohne Verbindung zum Auto.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -145,7 +145,7 @@ fun DtcScreen() {
             title = { Text("Fehlerspeicher löschen?") },
             text = {
                 Text(
-                    "Löscht alle gespeicherten und ausstehenden Fehlercodes und setzt den Readiness-Status zurück. " +
+                    "Löscht alle gespeicherten und ausstehenden Fehlercodes und setzt die Abgastests zurück (danach ein paar Tage normal fahren). " +
                         "Danach muss das Fahrzeug erst wieder einige Fahrzyklen fahren, bevor eine Abgasuntersuchung möglich ist. " +
                         "Die Ursache wird dadurch nicht behoben.\n\nMotor aus, Zündung an."
                 )

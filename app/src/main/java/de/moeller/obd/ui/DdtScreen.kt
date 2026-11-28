@@ -142,7 +142,7 @@ fun DdtScreen() {
             SectionCard("Eingebaut: Trafic-Datensatz") {
                 Text("Ohne eigene Datenbank nutzt die App einen eingebauten Datensatz mit über 500 Messwerten für Motor, ABS/ESP, Kombi, UCH, Klima, Airbag, Lenkung und USM, " +
                     "z. B. DPF-Rußbeladung, Raildruck, AGR, Batterie, Reifendruck und Kilometerstand. Quelle: OBDb (github.com/OBDb), Lizenz CC BY-SA 4.0, " +
-                    "von mir übersetzt. Werte mit „(allg.)“ stammen aus der allgemeinen Renault-Sammlung und sind am Trafic noch ungeprüft. Mit dem DID-Scanner findest du heraus, was dein Auto wirklich liefert.",
+                    "von mir übersetzt. Werte mit „ungeprüft“ stammen aus der allgemeinen Renault-Sammlung und sind am Trafic noch nicht bestätigt.",
                     style = MaterialTheme.typography.bodySmall)
             }
         }
