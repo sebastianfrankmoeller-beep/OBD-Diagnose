@@ -14,6 +14,7 @@ class ObdService(val elm: Elm327) {
     /** Liest die unterstützten PIDs aus Mode 01 (0100, 0120, ... 01C0). */
     suspend fun supportedPids(): Set<Int> {
         supportedCache?.let { return it }
+        elm.resetTarget()
         val result = mutableSetOf<Int>()
         var base = 0
         while (base <= 0xC0) {
@@ -36,6 +37,7 @@ class ObdService(val elm: Elm327) {
     /** Liest einen Messwert, liefert null wenn nicht verfügbar. */
     suspend fun read(def: PidDef): Double? {
         if (def.key == Pids.battery.key) return elm.batteryVoltage()
+        elm.resetTarget()
         val r = elm.query(def.command)
         if (!r.ok) return null
         val msg = r.messages.firstOrNull { it.size >= 2 + def.bytes && it[0] == 0x41 && it[1] == def.pid } ?: return null
@@ -44,6 +46,7 @@ class ObdService(val elm: Elm327) {
     }
 
     suspend fun readDtcs(): List<Dtc> {
+        elm.resetTarget()
         val list = mutableListOf<Dtc>()
         list += readDtcMode("03", 0x43, DtcKind.STORED)
         list += readDtcMode("07", 0x47, DtcKind.PENDING)
@@ -81,11 +84,13 @@ class ObdService(val elm: Elm327) {
 
     /** Löscht Fehlerspeicher und Readiness (Mode 04). */
     suspend fun clearDtcs(): Boolean {
+        elm.resetTarget()
         val r = elm.query("04", 10_000)
         return r.messages.any { it.firstOrNull() == 0x44 }
     }
 
     suspend fun readiness(): Readiness? {
+        elm.resetTarget()
         val r = elm.query("0101")
         val m = r.messages.firstOrNull { it.size >= 6 && it[0] == 0x41 && it[1] == 0x01 } ?: return null
         val a = m[2]; val b = m[3]; val c = m[4]; val d = m[5]
@@ -109,6 +114,7 @@ class ObdService(val elm: Elm327) {
     }
 
     suspend fun readVin(): VinInfo? {
+        elm.resetTarget()
         val r = elm.query("0902", 6000)
         if (!r.ok) return null
         val bytes = mutableListOf<Int>()
@@ -121,16 +127,5 @@ class ObdService(val elm: Elm327) {
         if (vin.length < 17) return null
         val v = vin.takeLast(17)
         return VinInfo(v, VinDecoder.manufacturer(v), VinDecoder.country(v))
-    }
-
-    /**
-     * Für Marken-Module: sendet eine Anfrage an ein bestimmtes Steuergerät (CAN-Header)
-     * und liefert die Antwortbytes der ersten Botschaft.
-     */
-    suspend fun requestFrom(header: String, request: String, timeoutMs: Long = 4000): List<Int>? {
-        elm.sendRaw("ATSH$header")
-        val r = elm.query(request, timeoutMs)
-        elm.sendRaw(if (elm.protocolNumber == 7 || elm.protocolNumber == 9) "ATSH18DB33F1" else "ATSH7DF")
-        return r.messages.firstOrNull()
     }
 }

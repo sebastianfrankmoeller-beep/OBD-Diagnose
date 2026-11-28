@@ -67,7 +67,7 @@ fun DtcScreen() {
     val profilesList by app.profiles.profiles.collectAsState()
     val profile = profilesList.firstOrNull { it.id == activeId } ?: profilesList.firstOrNull()
     var confirmClear by remember { mutableStateOf(false) }
-    var showHistory by remember { mutableStateOf(false) }
+    val readiness by session.readiness.collectAsState()
     val connected = state is ConnState.Connected
 
     LazyColumn(
@@ -88,6 +88,22 @@ fun DtcScreen() {
             if (!connected) {
                 Text("Zuerst unter „Verbindung“ mit dem Adapter verbinden.", Modifier.padding(top = 8.dp),
                     style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        readiness?.let { r ->
+            item {
+                SectionCard {
+                    val open = r.monitors.count { !it.complete }
+                    Text(
+                        (if (r.milOn) "Motorkontrollleuchte AN" else "Motorkontrollleuchte aus") +
+                            " · Readiness: " + (if (open == 0) "alle Tests abgeschlossen" else "$open Test(s) offen"),
+                        style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                        color = if (r.milOn) WarnOrange else MaterialTheme.colorScheme.onSurface
+                    )
+                    Text("Hier stehen nur die Fehler aus dem OBD-Standard (Abgas). Alle Renault-Steuergeräte (Airbag, ABS, UCH …) prüfst du unter „Steuergeräte“.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
 
@@ -116,21 +132,10 @@ fun DtcScreen() {
         }
 
         item {
-            TextButton(onClick = { showHistory = !showHistory }) {
-                Text(if (showHistory) "Verlauf ausblenden" else "Verlauf anzeigen")
-            }
-        }
-        if (showHistory && profile != null) {
-            val hist = app.profiles.history(profile.id)
-            if (hist.isEmpty()) item { Text("Noch keine Auslesungen für dieses Fahrzeug.", style = MaterialTheme.typography.bodySmall) }
-            val fmt = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.GERMANY)
-            items(hist) { rec ->
-                SectionCard {
-                    Text(fmt.format(Date(rec.time)), fontWeight = FontWeight.SemiBold)
-                    Text(if (rec.codes.isEmpty()) "Keine Fehler" else rec.codes.joinToString(", ") { "${it.code} (${it.kind.label})" },
-                        style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            Text(
+                "Gelöschte und frühere Fehler findest du jederzeit unter „Mehr“ → „Historie“, auch ohne Verbindung zum Auto.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 
@@ -152,7 +157,7 @@ fun DtcScreen() {
 }
 
 @Composable
-private fun DtcCard(dtc: Dtc, info: DtcInfo, profile: VehicleProfile?) {
+fun DtcCard(dtc: Dtc, info: DtcInfo, profile: VehicleProfile?) {
     val ctx = LocalContext.current
     val color = severityColor(info.severity)
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
@@ -181,6 +186,13 @@ private fun DtcCard(dtc: Dtc, info: DtcInfo, profile: VehicleProfile?) {
                 "Permanent heißt: Lässt sich nicht per Diagnose löschen, verschwindet erst nach Behebung und erfolgreichem Selbsttest.",
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)
             )
+            de.moeller.obd.renault.RenaultHints.forCode(dtc.code)?.let { hint ->
+                if (profile != null && de.moeller.obd.renault.RenaultEcus.isRenault(profile.make)) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Typisch beim Trafic", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    Text(hint, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             Spacer(Modifier.height(12.dp))
             FilledTonalButton(onClick = { askClaude(ctx, dtc, info, profile) }) {
                 Icon(Icons.Filled.QuestionAnswer, null); Spacer(Modifier.width(8.dp)); Text("Claude fragen")
@@ -200,8 +212,11 @@ fun buildClaudeQuestion(dtc: Dtc, info: DtcInfo, profile: VehicleProfile?): Stri
     append("wie dringend ist es, kann ich weiterfahren, und was kann ich selbst prüfen, bevor ich in die Werkstatt fahre?")
 }
 
-private fun askClaude(ctx: Context, dtc: Dtc, info: DtcInfo, profile: VehicleProfile?) {
-    val q = URLEncoder.encode(buildClaudeQuestion(dtc, info, profile), "UTF-8").replace("+", "%20")
+fun askClaude(ctx: Context, dtc: Dtc, info: DtcInfo, profile: VehicleProfile?) =
+    openClaude(ctx, buildClaudeQuestion(dtc, info, profile))
+
+fun openClaude(ctx: Context, question: String) {
+    val q = URLEncoder.encode(question, "UTF-8").replace("+", "%20")
     val uri = Uri.parse("https://claude.ai/new?q=$q")
     // Bevorzugt die Claude-App öffnen, sonst Browser
     val appIntent = Intent(Intent.ACTION_VIEW, uri).setPackage("com.anthropic.claude").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

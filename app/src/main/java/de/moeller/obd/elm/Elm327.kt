@@ -103,6 +103,38 @@ class Elm327(private val transport: ObdTransport, private val log: (String) -> U
         progress("Verbunden über $protocol")
     }
 
+    // ---- Adressierung einzelner Steuergeräte (Renault u. a.) ----
+
+    private var currentTx: String? = null
+
+    /** Richtet den Adapter auf ein bestimmtes Steuergerät aus (11-Bit-CAN). */
+    suspend fun setTarget(tx: String, rx: String) {
+        if (currentTx == tx) return
+        sendRaw("ATSH$tx")
+        sendRaw("ATCRA$rx")
+        sendRaw("ATFCSH$tx")
+        sendRaw("ATFCSD300000")
+        sendRaw("ATFCSM1")
+        currentTx = tx
+    }
+
+    /** Zurück auf die normale OBD-Funktionsadresse (alle Motorsteuergeräte). */
+    suspend fun resetTarget() {
+        if (currentTx == null) return
+        sendRaw("ATFCSM0")
+        sendRaw("ATCRA")
+        sendRaw(if (protocolNumber == 7 || protocolNumber == 9) "ATSH18DB33F1" else "ATSH7DF")
+        currentTx = null
+    }
+
+    /** Sendet eine Diagnoseanfrage an das aktuell gewählte Steuergerät und liefert die Antwortbytes. */
+    suspend fun request(hex: String, timeoutMs: Long = 3000): List<Int>? {
+        val r = query(hex.replace(" ", ""), timeoutMs)
+        if (!r.ok) return null
+        // Bei "Response pending" (7F xx 78) wartet der ELM selbst; wir nehmen die letzte Botschaft
+        return r.messages.lastOrNull { !(it.size >= 3 && it[0] == 0x7F && it[2] == 0x78) }
+    }
+
     suspend fun batteryVoltage(): Double? {
         val r = sendRaw("ATRV").trim().uppercase().replace("V", "").replace(',', '.')
         return Regex("[0-9]+\\.?[0-9]*").find(r)?.value?.toDoubleOrNull()
