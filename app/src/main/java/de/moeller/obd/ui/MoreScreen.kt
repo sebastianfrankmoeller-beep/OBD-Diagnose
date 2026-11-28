@@ -39,7 +39,7 @@ private val items = listOf(
     MoreItem("history", "Historie", "Fehler, Löschungen, Änderungen – mit Zurücksetzen", Icons.Filled.History),
     MoreItem("status", "Fahrzeugstatus", "Readiness, Fahrgestellnummer, unterstützte Werte", Icons.Filled.FactCheck),
     MoreItem("design", "Design", "Farben, Hell/Dunkel, Schriftgröße, Ecken", Icons.Filled.Palette),
-    MoreItem("ddt", "Renault-Datenbank", "DDT-Dateien für Messwerte und Codierung", Icons.Filled.Storage),
+    MoreItem("ddt", "Renault-Daten", "Eingebauter Trafic-Datensatz, eigene DDT-Dateien", Icons.Filled.Storage),
     MoreItem("about", "Über", "Version und Hinweise", Icons.Filled.Info)
 )
 
@@ -83,7 +83,7 @@ private fun AboutScreen() {
         SectionCard("OBD-Diagnose ${BuildConfig.VERSION_NAME}") {
             Text("Werbefreie Diagnose-App, spezialisiert auf Renault (Trafic III). ${App.instance.dtcDb.size} Fehlercodes in der deutschen Datenbank.",
                 style = MaterialTheme.typography.bodySmall)
-            Text("Steuergeräte-Adressen nach DDT4All (GPL-3). Die Renault-DDT-Datenbank wird nicht mitgeliefert.",
+            Text("Steuergeräte-Adressen nach DDT4All (GPL-3). Eingebaute Trafic-Messwerte: OBDb (github.com/OBDb), Lizenz CC BY-SA 4.0, ins Deutsche übersetzt und umgewandelt; der umgewandelte Datensatz steht ebenfalls unter CC BY-SA 4.0. Die Renault-DDT-Datenbank wird nicht mitgeliefert.",
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             Text("Codierungen auf eigene Verantwortung. Vor jeder Änderung wird automatisch eine Sicherung angelegt. " +
                 "Änderungen an der Beleuchtung können die Betriebserlaubnis berühren.",

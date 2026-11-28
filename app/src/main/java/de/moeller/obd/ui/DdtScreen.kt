@@ -110,7 +110,7 @@ fun DdtScreen() {
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            SectionCard("Renault-Datenbank (DDT)") {
+            SectionCard("Eigene Renault-Datenbank (optional)") {
                 Text(
                     "Die Steuergeräte-Beschreibungen (Messwerte, Codierparameter) stammen aus der DDT-Datenbank von Renault. " +
                         "Sie ist urheberrechtlich geschützt und wird deshalb nicht mit der App ausgeliefert. " +
@@ -138,7 +138,15 @@ fun DdtScreen() {
                 info?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
             }
         }
-        item { Text("Importiert: ${files.size} Steuergeräte-Dateien", fontWeight = FontWeight.SemiBold) }
+        item {
+            SectionCard("Eingebaut: Trafic-Datensatz") {
+                Text("Ohne eigene Datenbank nutzt die App einen eingebauten Datensatz mit über 500 Messwerten für Motor, ABS/ESP, Kombi, UCH, Klima, Airbag, Lenkung und USM, " +
+                    "z. B. DPF-Rußbeladung, Raildruck, AGR, Batterie, Reifendruck und Kilometerstand. Quelle: OBDb (github.com/OBDb), Lizenz CC BY-SA 4.0, " +
+                    "von mir übersetzt. Werte mit „(allg.)“ stammen aus der allgemeinen Renault-Sammlung und sind am Trafic noch ungeprüft. Mit dem DID-Scanner findest du heraus, was dein Auto wirklich liefert.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        item { Text("Datensätze: ${files.size}", fontWeight = FontWeight.SemiBold) }
         items(files, key = { it.id }) { f ->
             val ecu = RenaultEcus.byTx(f.sendId)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +155,7 @@ fun DdtScreen() {
                     Text("${ecu?.name ?: "Adresse ${f.address}"} · CAN ${f.sendId.ifBlank { "?" }} · ${f.reads} Messwert-Abfragen · ${f.writes} Codierungen",
                         style = MaterialTheme.typography.bodySmall)
                 }
-                IconButton(onClick = { repo.delete(f.id) }) { Icon(Icons.Filled.Delete, "Löschen") }
+                if (!repo.isBuiltin(f.id)) IconButton(onClick = { repo.delete(f.id) }) { Icon(Icons.Filled.Delete, "Löschen") }
             }
             HorizontalDivider()
         }

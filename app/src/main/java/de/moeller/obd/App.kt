@@ -24,6 +24,8 @@ class App : Application() {
         private set
     lateinit var dashboards: DashboardStore
         private set
+    lateinit var didScans: de.moeller.obd.scan.DidScanStore
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -33,6 +35,7 @@ class App : Application() {
         settings = SettingsStore(this)
         ddt = DdtRepository(this)
         dashboards = DashboardStore(this)
+        didScans = de.moeller.obd.scan.DidScanStore(this)
         session = ObdSession(this, profiles, history, ddt)
         dtcDb = DtcDatabase(this)
     }

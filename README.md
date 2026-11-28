@@ -36,3 +36,9 @@ ui/          Jetpack-Compose-Oberfläche
 Gebaut wird ausschließlich über GitHub Actions (`.github/workflows/build.yml`). Jeder Push auf `main`
 erzeugt ein Release mit der APK. Signiert wird mit dem fest eingecheckten `app/debug.keystore`,
 damit Updates ohne Deinstallation drüberinstalliert werden können.
+
+## Eingebauter Trafic-Datensatz
+
+Die Messwerte unter `app/src/main/assets/builtin/` stammen aus [OBDb](https://github.com/OBDb) (Renault-Trafic und Renault),
+Lizenz [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Sie wurden ins Deutsche übersetzt und mit
+`tools/obdb_convert.py` umgewandelt. Diese abgeleiteten Daten stehen ebenfalls unter CC BY-SA 4.0.

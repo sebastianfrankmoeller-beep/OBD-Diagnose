@@ -157,14 +157,13 @@ private fun EcuList(onOpen: (RenaultEcu) -> Unit, openMore: (String) -> Unit) {
             HorizontalDivider()
         }
         item {
-            SectionCard("Renault-Datenbank (DDT)") {
+            SectionCard("Messwerte und Scanner") {
                 Text(
-                    "Für Messwerte aus einzelnen Steuergeräten und für Codierungen braucht die App die Steuergeräte-Beschreibungen " +
-                        "aus der DDT-Datenbank. Diese ist von Renault und darf nicht mitgeliefert werden – du importierst sie " +
-                        "einmalig selbst (ecu.zip von DDT4All oder einzelne XML-Dateien). Aktuell importiert: ${ddtFiles.size}.",
+                    "Motor, ABS/ESP, Kombi, UCH, Klima, Airbag, Lenkung und USM haben einen eingebauten Trafic-Datensatz (OBDb, über 500 Werte). " +
+                        "Tippe ein Steuergerät an: unter „Messwerte“ liest du die Werte, unter „Scanner“ findest du weitere Kennungen deines Autos.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                TextButton(onClick = { openMore("ddt") }) { Text("Datenbank verwalten") }
+                TextButton(onClick = { openMore("ddt") }) { Text("Datensätze verwalten") }
             }
         }
     }
@@ -200,8 +199,9 @@ private fun EcuDetail(ecu: RenaultEcu, onBack: () -> Unit, openMore: (String) ->
             Tab(tab == 0, { tab = 0 }, text = { Text("Fehler") })
             Tab(tab == 1, { tab = 1 }, text = { Text("Messwerte") })
             Tab(tab == 2, { tab = 2 }, text = { Text("Codierung") })
+            Tab(tab == 3, { tab = 3 }, text = { Text("Scanner") })
         }
-        if (tab != 0 && files.size > 1) {
+        if ((tab == 1 || tab == 2) && files.size > 1) {
             FlowRow(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (f in files) FilterChip(fileId == f.id, { fileId = f.id }, label = { Text(f.ecuName, maxLines = 1) })
             }
@@ -234,7 +234,8 @@ private fun EcuDetail(ecu: RenaultEcu, onBack: () -> Unit, openMore: (String) ->
                 }
             }
             1 -> if (ddtEcu == null) NoDdt(openMore) else DdtReadList(ddtEcu, connected)
-            else -> if (ddtEcu == null) NoDdt(openMore) else CodingList(ddtEcu, connected)
+            2 -> if (ddtEcu == null || ddtEcu.writeRequests.isEmpty()) NoCoding(openMore) else CodingList(ddtEcu, connected)
+            else -> DidScanner(ecu, connected)
         }
     }
 
@@ -250,8 +251,22 @@ private fun EcuDetail(ecu: RenaultEcu, onBack: () -> Unit, openMore: (String) ->
 @Composable
 private fun NoDdt(openMore: (String) -> Unit) {
     Column(Modifier.padding(16.dp)) {
-        Text("Für dieses Steuergerät ist noch keine DDT-Beschreibung importiert.")
-        TextButton(onClick = { openMore("ddt") }) { Text("Renault-Datenbank importieren") }
+        Text("Für dieses Steuergerät gibt es noch keine Messwert-Beschreibung. Mit dem Scanner (Tab „Scanner“) findest du heraus, welche Kennungen es liefert.")
+        TextButton(onClick = { openMore("ddt") }) { Text("Eigene DDT-Datei laden") }
+    }
+}
+
+@Composable
+private fun NoCoding(openMore: (String) -> Unit) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Für Codierungen gibt es keine freie, geprüfte Quelle.", fontWeight = FontWeight.SemiBold)
+        Text("Die genauen Bytes für Einstellungen wie Follow-me-home oder Start-Stopp stehen nur in Renaults eigener Datenbank. " +
+            "Auf Verdacht schreibe ich nichts ins Steuergerät, weil ein falsches Byte Funktionen lahmlegen kann.",
+            style = MaterialTheme.typography.bodySmall)
+        Text("So finden wir sie selbst: Im Tab „Scanner“ die UCH scannen, die Einstellung im Auto umstellen, erneut scannen und vergleichen. " +
+            "Das geänderte Byte ist dann der Schalter. Mit einer eigenen DDT-Datei erscheinen die Codierungen hier mit Sicherung und Wiederherstellung.",
+            style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = { openMore("ddt") }) { Text("Eigene DDT-Datei laden") }
     }
 }
 

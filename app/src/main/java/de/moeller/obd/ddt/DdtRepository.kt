@@ -44,7 +44,18 @@ class DdtRepository(private val context: Context) {
     private val indexFile = File(dir, "index.json")
     private val cache = HashMap<String, DdtEcu>()
 
-    private val _files = MutableStateFlow(loadIndex())
+    /** Eingebauter Trafic-Datensatz (aus OBDb, CC BY-SA 4.0), liegt in assets/builtin. */
+    private val builtins: List<DdtFileInfo> = runCatching {
+        val arr = JSONArray(context.assets.open("builtin/index.json").use { it.readBytes().toString(Charsets.UTF_8) })
+        (0 until arr.length()).map { arr.getJSONObject(it) }.map {
+            DdtFileInfo(it.getString("id"), it.optString("ecuName"), it.optString("address"), it.optString("sendId"),
+                it.optString("recvId"), it.optString("protocol"), it.optInt("reads"), it.optInt("writes"))
+        }
+    }.getOrDefault(emptyList())
+
+    fun isBuiltin(id: String) = id.startsWith("builtin_")
+
+    private val _files = MutableStateFlow(builtins + loadIndex())
     val files: StateFlow<List<DdtFileInfo>> = _files
 
     private fun loadIndex(): List<DdtFileInfo> = runCatching {
@@ -58,8 +69,9 @@ class DdtRepository(private val context: Context) {
     }.getOrDefault(emptyList())
 
     private fun saveIndex(list: List<DdtFileInfo>) {
-        _files.value = list.sortedWith(compareBy({ it.address }, { it.ecuName }))
-        indexFile.writeText(JSONArray(_files.value.map {
+        val imported = list.filterNot { isBuiltin(it.id) }.sortedWith(compareBy({ it.address }, { it.ecuName }))
+        _files.value = builtins + imported
+        indexFile.writeText(JSONArray(imported.map {
             JSONObject().put("id", it.id).put("ecuName", it.ecuName).put("address", it.address)
                 .put("sendId", it.sendId).put("recvId", it.recvId).put("protocol", it.protocol)
                 .put("reads", it.reads).put("writes", it.writes)
@@ -68,12 +80,16 @@ class DdtRepository(private val context: Context) {
 
     fun load(id: String): DdtEcu? {
         cache[id]?.let { return it }
+        if (isBuiltin(id)) return runCatching {
+            DdtParser.parse(id, context.assets.open("builtin/$id").use { it.readBytes().toString(Charsets.UTF_8) })
+        }.getOrNull()?.also { cache[id] = it }
         val f = File(dir, id)
         if (!f.exists()) return null
         return runCatching { DdtParser.parse(id, f.readText()) }.getOrNull()?.also { cache[id] = it }
     }
 
     fun delete(id: String) {
+        if (isBuiltin(id)) return
         File(dir, id).delete()
         cache.remove(id)
         saveIndex(_files.value.filterNot { it.id == id })

@@ -328,6 +328,60 @@ class ObdSession(
         }
     }
 
+    // ---------------- DID-Scanner ----------------
+
+    val scanState = MutableStateFlow(de.moeller.obd.scan.ScanState())
+    private var scanJob: Job? = null
+
+    /** Fragt alle Kennungen der Bereiche ab und protokolliert positive Antworten. */
+    fun scanDids(ecu: RenaultEcu, ranges: List<de.moeller.obd.scan.ScanRange>, store: de.moeller.obd.scan.DidScanStore) {
+        val elm = obd?.elm ?: return
+        if (scanState.value.running) return
+        val cmds = ranges.flatMap { it.commands() }.distinct()
+        scanState.value = de.moeller.obd.scan.ScanState(true, ecu.tx, 0, cmds.size)
+        scanJob = scope.launch {
+            val hits = LinkedHashMap<String, String>()
+            var error: String? = null
+            try {
+                busMutex.withLock {
+                    elm.setTarget(ecu.tx, ecu.rx)
+                    // Prüfen, ob das Steuergerät überhaupt antwortet
+                    if (elm.request("3E00", 1500) == null && elm.request("3E01", 1500) == null) {
+                        error = "Steuergerät antwortet nicht (nicht verbaut oder Zündung aus)."
+                    } else {
+                        var silent = 0
+                        for ((i, c) in cmds.withIndex()) {
+                            if (!isActive) break
+                            val r = elm.request(c, 600)
+                            if (r == null) { silent++ } else silent = 0
+                            val positive = r != null && r.isNotEmpty() && r[0] == c.substring(0, 2).toInt(16) + 0x40
+                            if (positive) hits[c] = DdtCodec.bytesToHex(r!!)
+                            if (i % 8 == 0 || positive) scanState.value = scanState.value.copy(done = i + 1, current = c, hits = LinkedHashMap(hits))
+                            // Sitzung wachhalten
+                            if (i % 40 == 39) elm.request("3E00", 600)
+                            if (silent >= 25) { error = "Verbindung zum Steuergerät verloren."; break }
+                        }
+                    }
+                    elm.resetTarget()
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                error = "Abgebrochen. Bisherige Antworten wurden gespeichert."
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { runCatching { busMutex.withLock { elm.resetTarget() } } }
+            } catch (e: Exception) {
+                error = e.message ?: "Fehler"
+                runCatching { busMutex.withLock { elm.resetTarget() } }
+            } finally {
+                if (hits.isNotEmpty()) store.add(de.moeller.obd.scan.DidScan(
+                    System.currentTimeMillis(), System.currentTimeMillis(), profiles.active?.id, ecu.tx, ecu.name,
+                    ranges.joinToString(", ") { it.label }, hits
+                ))
+                scanState.value = scanState.value.copy(running = false, hits = hits, error = error)
+            }
+        }
+    }
+
+    fun cancelScan() { scanJob?.cancel() }
+
     // ---------------- DDT ----------------
 
     fun readDdt(fileId: String, request: DdtRequest) {
