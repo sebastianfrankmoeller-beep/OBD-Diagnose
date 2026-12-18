@@ -16,6 +16,7 @@ Werbefreie Android-App zur Fahrzeugdiagnose über ELM327-Adapter, komplett auf D
 - Live-Daten mit Rundinstrumenten und Diagrammen, frei wählbar
 - Fahrgestellnummer (FIN) automatisch auslesen und im Profil speichern
 - Fahrzeugprofile (Vorlage Renault Trafic 2016)
+- Fahrt an Claude senden: zeichnet die Live-Werte alle 2 s auf und lädt sie als Blöcke in ein privates GitHub-Repository (Auswertung mit `tools/fahrt_auswerten.py`)
 
 ## Aufbau
 

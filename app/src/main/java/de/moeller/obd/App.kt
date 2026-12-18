@@ -26,6 +26,8 @@ class App : Application() {
         private set
     lateinit var didScans: de.moeller.obd.scan.DidScanStore
         private set
+    lateinit var streamer: de.moeller.obd.stream.DriveStreamer
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -38,6 +40,8 @@ class App : Application() {
         didScans = de.moeller.obd.scan.DidScanStore(this)
         session = ObdSession(this, profiles, history, ddt)
         dtcDb = DtcDatabase(this)
+        streamer = de.moeller.obd.stream.DriveStreamer(this, session, de.moeller.obd.stream.StreamSettingsStore(this))
+        streamer.attach()
     }
 
     companion object {

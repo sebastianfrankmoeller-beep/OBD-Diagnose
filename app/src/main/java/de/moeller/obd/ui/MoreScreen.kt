@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
@@ -41,6 +42,7 @@ private val items = listOf(
     MoreItem("finder", "Einstellung herausfinden", "Assistent: findet, wo dein Trafic z. B. Follow-me-home speichert", Icons.Filled.Tune),
     MoreItem("history", "Verlauf", "Gelesene und gelöschte Fehler, Änderungen – mit Zurücksetzen", Icons.Filled.History),
     MoreItem("status", "Fahrzeugstatus", "Bereit für die AU?, Fahrgestellnummer", Icons.Filled.FactCheck),
+    MoreItem("stream", "Fahrt an Claude senden", "Live-Werte während der Fahrt hochladen, damit Claude sie auswerten kann", Icons.Filled.CloudUpload),
     MoreItem("design", "Design", "Farben, Hell/Dunkel, Schriftgröße, Ecken", Icons.Filled.Palette),
     MoreItem("ddt", "Renault-Daten", "Nur Expertenmodus: Datensätze und eigene Dateien", Icons.Filled.Storage),
     MoreItem("about", "Über", "Version und Hinweise", Icons.Filled.Info)
@@ -88,6 +90,7 @@ fun MoreScreen(sub: String?, onSub: (String?) -> Unit) {
             "history" -> HistoryScreen()
             "status" -> StatusScreen()
             "design" -> DesignScreen()
+            "stream" -> StreamScreen()
             "ddt" -> DdtScreen()
             "finder" -> SettingFinder()
             else -> AboutScreen()
