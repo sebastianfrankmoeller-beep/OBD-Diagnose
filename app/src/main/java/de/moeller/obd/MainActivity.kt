@@ -86,8 +86,11 @@ private fun MainScaffold(activity: MainActivity) {
             session.message.value = null
         }
     }
+    // Fahrt-Modus: Fehlerspeicher und Steuergeräte nur im Expertenmodus (dafür nimmt Basti Car Scanner)
+    val expert = theme.expert
+    LaunchedEffect(expert) { if (!expert && (tab == 1 || tab == 3)) tab = 0 }
     LaunchedEffect(state) {
-        if (state is ConnState.Connected) session.readDtcs()
+        if (state is ConnState.Connected && expert) session.readDtcs()
     }
     BackHandler(enabled = tab != 0 || moreSub != null) {
         if (moreSub != null) moreSub = null else tab = 0
@@ -103,6 +106,7 @@ private fun MainScaffold(activity: MainActivity) {
         bottomBar = {
             NavigationBar {
                 tabs.forEachIndexed { i, t ->
+                    if (!expert && (i == 1 || i == 3)) return@forEachIndexed
                     NavigationBarItem(
                         selected = tab == i,
                         onClick = { tab = i; if (i == 4) moreSub = null },
