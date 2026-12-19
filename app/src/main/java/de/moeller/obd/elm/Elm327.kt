@@ -137,7 +137,8 @@ class Elm327(private val transport: ObdTransport, private val log: (String) -> U
 
     suspend fun batteryVoltage(): Double? {
         val r = sendRaw("ATRV").trim().uppercase().replace("V", "").replace(',', '.')
-        return Regex("[0-9]+\\.?[0-9]*").find(r)?.value?.toDoubleOrNull()
+        val v = Regex("[0-9]{1,2}\\.[0-9]").find(r)?.value?.toDoubleOrNull() ?: return null
+        return if (v in 5.0..32.0) v else null
     }
 
     companion object {

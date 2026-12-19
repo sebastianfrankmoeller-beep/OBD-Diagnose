@@ -98,8 +98,12 @@ class DriveStreamer(
             if (session.liveRunning.value) {
                 val vals = JSONObject()
                 val meta = JSONObject()
+                val now = System.currentTimeMillis()
+                var stale = 0
                 for ((k, s) in session.live.value) {
                     val v = s.value ?: continue
+                    // Nur frisch gelesene Werte aufzeichnen, keine eingefrorenen
+                    if (now - s.ts > 8_000) { stale++; continue }
                     vals.put(k, Math.round(v * 1000.0) / 1000.0)
                     if (announced.add(k)) {
                         val m = LiveSources.meta(k, App.instance.ddt)
@@ -107,9 +111,12 @@ class DriveStreamer(
                     }
                 }
                 if (vals.length() > 0) {
-                    val line = JSONObject().put("t", System.currentTimeMillis()).put("v", vals)
+                    val line = JSONObject().put("t", now).put("v", vals)
                     if (meta.length() > 0) line.put("meta", meta)
+                    if (stale > 0) line.put("stale", stale)
                     append(line.toString())
+                } else if (stale > 0) {
+                    append(JSONObject().put("t", now).put("warn", "keine neuen Werte vom Adapter").toString())
                 }
             }
             flush(force = false)

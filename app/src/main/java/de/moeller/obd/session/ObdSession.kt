@@ -46,7 +46,7 @@ sealed class ConnState {
     data class Failed(val message: String) : ConnState()
 }
 
-data class LiveSample(val value: Double?, val text: String?, val history: List<Float>)
+data class LiveSample(val value: Double?, val text: String?, val history: List<Float>, val ts: Long = 0L)
 
 data class DdtReadResult(val request: String, val values: List<Pair<String, String>>, val error: String? = null)
 
@@ -564,10 +564,14 @@ class ObdSession(
         liveRunning.value = true
         liveJob = scope.launch {
             val failures = HashMap<String, Int>()
+            var round = 0
             while (isActive) {
+                round++
+                // Wiederholt ausgefallene Werte nicht dauerhaft aufgeben, sondern alle 8 Runden erneut versuchen
+                val retry = round % 8 == 0
                 for (d in defs) {
                     if (!isActive) break
-                    if ((failures[d.key] ?: 0) >= 3) continue
+                    if ((failures[d.key] ?: 0) >= 3 && !retry) continue
                     val v = runCatching { busMutex.withLock { s.read(d) } }.getOrNull()
                     if (v == null) failures[d.key] = (failures[d.key] ?: 0) + 1 else failures[d.key] = 0
                     push(d.key, v, null)
@@ -575,7 +579,7 @@ class ObdSession(
                 for ((fr, items) in ddtGroups) {
                     if (!isActive) break
                     val gk = fr.first + "/" + fr.second
-                    if ((failures[gk] ?: 0) >= 3) continue
+                    if ((failures[gk] ?: 0) >= 3 && !retry) continue
                     val ecu = ddt.load(fr.first) ?: continue
                     val req = ecu.request(fr.second) ?: continue
                     val resp = runCatching {
@@ -604,7 +608,9 @@ class ObdSession(
     private fun push(key: String, v: Double?, text: String?) {
         val old = live.value[key]
         val hist = (old?.history ?: emptyList()) + (v?.toFloat() ?: old?.history?.lastOrNull() ?: 0f)
-        live.value = live.value + (key to LiveSample(v ?: old?.value, text ?: old?.text, hist.takeLast(240)))
+        // ts nur bei frisch gelesenem Wert aktualisieren, damit veraltete Werte erkennbar bleiben
+        val fresh = v != null || text != null
+        live.value = live.value + (key to LiveSample(v ?: old?.value, text ?: old?.text, hist.takeLast(240), if (fresh) System.currentTimeMillis() else (old?.ts ?: 0L)))
     }
 
     private fun restartLive() {
