@@ -81,10 +81,22 @@ object Pids {
         }
     )
 
+    /**
+     * Abgas-Werte (Diesel). Wo die Byte-Belegung nicht gesichert ist, wird der Rohwert (erste zwei Bytes,
+     * A·256+B) aufgezeichnet und später ausgewertet.
+     */
+    val exhaust: List<PidDef> = listOf(
+        p(0x78, "Abgastemperatur B1S1", "°C", -40.0, 1000.0, 0, 3, GROUP_TEMP) { (B(it) * 256 + (it.getOrElse(2) { 0 })) / 10 - 40 },
+        p(0x7A, "DPF Differenzdruck (Rohwert A·256+B)", "roh", 0.0, 65535.0, 0, 2, GROUP_ENGINE) { AB(it) },
+        p(0x7C, "DPF Temperatur (Rohwert A·256+B)", "roh", 0.0, 65535.0, 0, 2, GROUP_TEMP) { AB(it) },
+        p(0x83, "NOx-Sensor (Rohwert A·256+B)", "roh", 0.0, 65535.0, 0, 2, GROUP_ENGINE) { AB(it) },
+        p(0x9B, "AdBlue-Füllstand", "%", 0.0, 100.0, 0, 4, GROUP_FUEL) { it.getOrElse(3) { 0 } * 100 / 255.0 }
+    )
+
     /** Batteriespannung direkt am Adapter (ATRV), funktioniert immer. */
     val battery = PidDef("ATRV", "ATRV", -1, "Batteriespannung (Adapter)", "V", 10.0, 15.5, 1, 0, GROUP_ELECTRIC) { 0.0 }
 
-    fun byKey(key: String): PidDef? = if (key == battery.key) battery else standard.firstOrNull { it.key == key }
+    fun byKey(key: String): PidDef? = if (key == battery.key) battery else (standard + exhaust).firstOrNull { it.key == key }
 
     val defaultSelection = listOf("ATRV", "010C", "010D", "0105", "0104", "010B", "0142", "0110")
 }

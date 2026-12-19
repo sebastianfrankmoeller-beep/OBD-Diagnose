@@ -555,7 +555,11 @@ class ObdSession(
         stopLive()
         val s = obd ?: return
         val elm = s.elm
-        liveKeys = keys.distinct()
+        // Abgas-Werte, die das Fahrzeug unterstützt, immer mit aufnehmen (für die Fahrt-Übertragung)
+        val sup = supported.value
+        val exhaustKeys = Pids.exhaust.filter { sup.contains(it.pid) }.map { it.key }
+        val extra = listOf("013C", "012C", "012D", "0123").filter { k -> sup.contains(k.substring(2).toInt(16)) }
+        liveKeys = (keys + exhaustKeys + extra).distinct()
         val defs: List<PidDef> = liveKeys.mapNotNull { Pids.byKey(it) }
         // DDT-Werte nach (Datei, Anfrage) gruppieren
         val ddtGroups = liveKeys.mapNotNull { k -> LiveSources.parseDdt(k)?.let { k to it } }
