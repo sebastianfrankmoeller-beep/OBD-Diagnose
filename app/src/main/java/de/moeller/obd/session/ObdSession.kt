@@ -50,6 +50,15 @@ data class LiveSample(val value: Double?, val text: String?, val history: List<F
 
 data class DdtReadResult(val request: String, val values: List<Pair<String, String>>, val error: String? = null)
 
+/**
+ * Mode-22-Kennungen des Motorsteuergeräts (OBDb): Temperaturen vor/nach DPF, Abgastemperatur,
+ * Differenzdruck, Ruß, Regeneration, AGR, Abgasklappe, Abgasdurchfluss.
+ */
+private val RENAULT_EXHAUST = listOf(
+    "222442", "222441", "22243B", "222542", "22242C", "222281", "2224A9", "2225A5", "222485",
+    "222166", "22246D", "222407", "222408", "22256B", "2224E2"
+)
+
 /** Zentrale Sitzung: hält Verbindung, Ergebnisse und Live-Abfrage (überlebt Bildschirmwechsel). */
 class ObdSession(
     private val context: Context,
@@ -601,7 +610,9 @@ class ObdSession(
         val sup = supported.value
         val exhaustKeys = Pids.exhaust.filter { sup.contains(it.pid) }.map { it.key }
         val extra = listOf("013C", "012C", "012D", "0123").filter { k -> sup.contains(k.substring(2).toInt(16)) }
-        liveKeys = (keys + exhaustKeys + extra).distinct()
+        // Renault-eigene Abgaswerte aus dem Motorsteuergerät, die Standard-OBD nicht liefert
+        val renaultKeys = if (isDemo) emptyList() else renaultExhaustKeys()
+        liveKeys = (keys + exhaustKeys + extra + renaultKeys).distinct()
         val defs: List<PidDef> = liveKeys.mapNotNull { Pids.byKey(it) }
         // DDT-Werte nach (Datei, Anfrage) gruppieren
         val ddtGroups = liveKeys.mapNotNull { k -> LiveSources.parseDdt(k)?.let { k to it } }
@@ -681,6 +692,15 @@ class ObdSession(
                 if (isDemo) delay(150)
                 delay(20)
             }
+        }
+    }
+
+    private fun renaultExhaustKeys(): List<String> {
+        val file = "builtin_7E0.json"
+        val ecu = ddt.load(file) ?: return emptyList()
+        return RENAULT_EXHAUST.flatMap { cmd ->
+            val req = ecu.requests.firstOrNull { it.sent == cmd } ?: return@flatMap emptyList<String>()
+            req.received.map { LiveSources.ddtKey(file, req.name, it.name) }
         }
     }
 
