@@ -89,7 +89,12 @@ object Pids {
         p(0x78, "Abgastemperatur B1S1", "°C", -40.0, 1000.0, 0, 3, GROUP_TEMP) { (B(it) * 256 + (it.getOrElse(2) { 0 })) / 10 - 40 },
         p(0x7A, "DPF Differenzdruck (Rohwert A·256+B)", "roh", 0.0, 65535.0, 0, 2, GROUP_ENGINE) { AB(it) },
         p(0x7C, "DPF Temperatur (Rohwert A·256+B)", "roh", 0.0, 65535.0, 0, 2, GROUP_TEMP) { AB(it) },
-        p(0x83, "NOx-Sensor (Rohwert A·256+B)", "roh", 0.0, 65535.0, 0, 2, GROUP_ENGINE) { AB(it) },
+        // PID 83: Byte A = Statusbits, danach je zwei Bytes pro Sensor (65535 = kein gültiger Wert)
+        p(0x83, "NOx Sensor 1 (65535 = ungültig)", "ppm", 0.0, 3000.0, 0, 5, GROUP_ENGINE) { B(it) * 256 + it.getOrElse(2) { 0 } },
+        PidDef("0183_2", "0183", 0x83, "NOx Sensor 2 (65535 = ungültig)", "ppm", 0.0, 3000.0, 0, 5, GROUP_ENGINE) {
+            (it.getOrElse(3) { 0 } * 256 + it.getOrElse(4) { 0 }).toDouble()
+        },
+        p(0x83, "NOx Statusbyte", "", 0.0, 255.0, 0, 1, GROUP_ENGINE) { A(it) }.copy(key = "0183_s"),
         p(0x9B, "AdBlue-Füllstand", "%", 0.0, 100.0, 0, 4, GROUP_FUEL) { it.getOrElse(3) { 0 } * 100 / 255.0 }
     )
 
