@@ -23,6 +23,9 @@ data class ElmResponse(
 class Elm327(private val transport: ObdTransport, private val log: (String) -> Unit = {}) {
 
     private val mutex = Mutex()
+    /** Letzter Befehl lief in die Zeitüberschreitung: erst auf dessen Prompt warten, sonst verrutschen die Antworten. */
+    private var promptPending = false
+
     var version: String = ""
         private set
     var protocol: String = ""
@@ -33,6 +36,15 @@ class Elm327(private val transport: ObdTransport, private val log: (String) -> U
     val isCan: Boolean get() = protocolNumber in 6..12
 
     suspend fun sendRaw(command: String, timeoutMs: Long = 4000): String = mutex.withLock {
+        if (promptPending) {
+            withTimeoutOrNull(1500) {
+                while (true) {
+                    val chunk = transport.incoming.receiveCatching().getOrNull() ?: break
+                    if (chunk.contains('>'.code.toByte())) break
+                }
+            }
+            promptPending = false
+        }
         transport.drain()
         log("→ $command")
         transport.write((command + "\r").toByteArray(Charsets.US_ASCII))
@@ -45,6 +57,7 @@ class Elm327(private val transport: ObdTransport, private val log: (String) -> U
             }
             true
         }
+        promptPending = sb.indexOf(">") < 0
         val text = sb.toString().replace(">", "").replace("\u0000", "")
         log("← " + text.replace("\r", " | ").trim() + if (done == null) " (Zeitüberschreitung)" else "")
         text

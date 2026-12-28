@@ -66,6 +66,11 @@ class ObdSession(
     val log: StateFlow<List<String>> = _log
 
     private var transport: ObdTransport? = null
+    private var lastTarget: AdapterTarget? = null
+    /** Ereignisse der Live-Abfrage (z. B. Neuverbindung), landen mit in der Fahrtaufzeichnung. */
+    /** Lange Abfrage (DID-Scan, Assistent) belegt den Bus – dann nicht neu verbinden. */
+    @Volatile private var exclusive = false
+    val events = java.util.concurrent.ConcurrentLinkedQueue<String>()
     var obd: ObdService? = null
         private set
     private var renault: RenaultDiag? = null
@@ -104,12 +109,8 @@ class ObdSession(
         scope.launch {
             try {
                 _state.value = ConnState.Connecting("Verbinde mit ${target.name} …")
-                val t = when (target.type) {
-                    TransportType.BLUETOOTH_CLASSIC -> BluetoothClassicTransport(context, target.address, target.name)
-                    TransportType.BLUETOOTH_LE -> BleTransport(context, target.address, target.name)
-                    TransportType.WIFI -> WifiTransport(context, target.address, target.port)
-                    TransportType.DEMO -> DemoTransport()
-                }
+                lastTarget = target
+                val t = createTransport(target)
                 transport = t
                 t.connect()
                 val elm = Elm327(t) { addLog(it) }
@@ -133,6 +134,42 @@ class ObdSession(
                 renault = null
                 _state.value = ConnState.Failed(e.message ?: "Unbekannter Fehler")
             }
+        }
+    }
+
+    private fun createTransport(target: AdapterTarget): ObdTransport = when (target.type) {
+        TransportType.BLUETOOTH_CLASSIC -> BluetoothClassicTransport(context, target.address, target.name)
+        TransportType.BLUETOOTH_LE -> BleTransport(context, target.address, target.name)
+        TransportType.WIFI -> WifiTransport(context, target.address, target.port)
+        TransportType.DEMO -> DemoTransport()
+    }
+
+    /** Adapter hängt: Verbindung komplett neu aufbauen, ohne die Live-Abfrage (und die Fahrt) zu beenden. */
+    private suspend fun reconnect(): Boolean {
+        val target = lastTarget ?: return false
+        var t: ObdTransport? = null
+        return try {
+            busMutex.withLock {
+                runCatching { transport?.close() }
+                delay(2000)
+                val neu = createTransport(target)
+                t = neu
+                transport = neu
+                neu.connect()
+                val elm = Elm327(neu) { addLog(it) }
+                elm.initialize { }
+                obd = ObdService(elm)
+                renault = RenaultDiag(elm)
+            }
+            true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            runCatching { t?.close() }
+            throw e
+        } catch (e: Exception) {
+            addLog("Neuverbindung fehlgeschlagen: ${e.message}")
+            events.add("Neuverbindung fehlgeschlagen: ${e.message}")
+            runCatching { t?.close() }
+            false
         }
     }
 
@@ -214,7 +251,8 @@ class ObdSession(
             val v = runCatching { busMutex.withLock { s.readVin() } }.getOrNull() ?: return@launch
             vin.value = v
             val p = profiles.active
-            if (p != null && p.vin.isBlank()) {
+            // Demo-Fahrgestellnummer nie ins Profil übernehmen und eine früher übernommene ersetzen
+            if (!isDemo && p != null && (p.vin.isBlank() || p.vin == "VF1FL000X56789012")) {
                 profiles.save(p.copy(vin = v.vin))
                 message.value = "Fahrgestellnummer ${v.vin} im Profil „${p.name}“ gespeichert."
             }
@@ -344,6 +382,7 @@ class ObdSession(
             var error: String? = null
             try {
                 busMutex.withLock {
+                    exclusive = true
                     elm.setTarget(ecu.tx, ecu.rx)
                     // Prüfen, ob das Steuergerät überhaupt antwortet
                     if (elm.request("3E00", 1500) == null && elm.request("3E01", 1500) == null) {
@@ -371,6 +410,7 @@ class ObdSession(
                 error = e.message ?: "Fehler"
                 runCatching { busMutex.withLock { elm.resetTarget() } }
             } finally {
+                exclusive = false
                 if (hits.isNotEmpty()) store.add(de.moeller.obd.scan.DidScan(
                     System.currentTimeMillis(), System.currentTimeMillis(), profiles.active?.id, ecu.tx, ecu.name,
                     ranges.joinToString(", ") { it.label }, hits
@@ -391,6 +431,7 @@ class ObdSession(
         val hits = LinkedHashMap<String, String>()
         try {
             busMutex.withLock {
+                exclusive = true
                 elm.setTarget(ecu.tx, ecu.rx)
                 if (elm.request("3E00", 1500) == null && elm.request("3E01", 1500) == null)
                     throw IllegalStateException("Dieses Steuergerät antwortet nicht. Ist die Zündung an?")
@@ -409,6 +450,8 @@ class ObdSession(
         } catch (e: Exception) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { runCatching { busMutex.withLock { elm.resetTarget() } } }
             throw e
+        } finally {
+            exclusive = false
         }
         return hits
     }
@@ -553,8 +596,7 @@ class ObdSession(
 
     fun startLive(keys: List<String>) {
         stopLive()
-        val s = obd ?: return
-        val elm = s.elm
+        if (obd == null) return
         // Abgas-Werte, die das Fahrzeug unterstützt, immer mit aufnehmen (für die Fahrt-Übertragung)
         val sup = supported.value
         val exhaustKeys = Pids.exhaust.filter { sup.contains(it.pid) }.map { it.key }
@@ -569,15 +611,46 @@ class ObdSession(
         liveJob = scope.launch {
             val failures = HashMap<String, Int>()
             var round = 0
+            var lastOk = System.currentTimeMillis()
+            var reconnecting = false
+            // Hängt das Senden an den Adapter, löst nur das Schließen der Verbindung die Blockade
+            launch {
+                while (isActive) {
+                    delay(3000)
+                    if (exclusive) lastOk = System.currentTimeMillis()
+                    if (!reconnecting && System.currentTimeMillis() - lastOk > 25_000) runCatching { transport?.close() }
+                }
+            }
             while (isActive) {
                 round++
+                if (System.currentTimeMillis() - lastOk > 12_000) {
+                    events.add("Adapter antwortet nicht, verbinde neu. Zuletzt: " + _log.value.takeLast(8).joinToString(" ; "))
+                    message.value = "Adapter antwortet nicht – verbinde neu …"
+                    lastOk = System.currentTimeMillis()
+                    reconnecting = true
+                    val ok = reconnect()
+                    reconnecting = false
+                    if (ok) {
+                        failures.clear()
+                        events.add("Neu verbunden")
+                        message.value = "Adapter neu verbunden."
+                    }
+                    // Neues Zeitfenster; bei Misserfolg folgt der nächste Versuch nach 12 s
+                    lastOk = System.currentTimeMillis()
+                }
+                val s = obd ?: break
+                val elm = s.elm
                 // Wiederholt ausgefallene Werte nicht dauerhaft aufgeben, sondern alle 8 Runden erneut versuchen
                 val retry = round % 8 == 0
                 for (d in defs) {
                     if (!isActive) break
                     if ((failures[d.key] ?: 0) >= 3 && !retry) continue
                     val v = runCatching { busMutex.withLock { s.read(d) } }.getOrNull()
-                    if (v == null) failures[d.key] = (failures[d.key] ?: 0) + 1 else failures[d.key] = 0
+                    if (v == null) failures[d.key] = (failures[d.key] ?: 0) + 1 else {
+                        failures[d.key] = 0
+                        // Die Batteriespannung kommt vom Adapter selbst und sagt nichts über das Auto
+                        if (d.key != Pids.battery.key || defs.size == 1) lastOk = System.currentTimeMillis()
+                    }
                     push(d.key, v, null)
                 }
                 for ((fr, items) in ddtGroups) {
@@ -597,6 +670,7 @@ class ObdSession(
                         continue
                     }
                     failures[gk] = 0
+                    lastOk = System.currentTimeMillis()
                     for ((key, itemName) in items) {
                         val item = req.received.firstOrNull { it.name == itemName } ?: continue
                         val dd = ecu.data[itemName] ?: continue
@@ -605,6 +679,7 @@ class ObdSession(
                     }
                 }
                 if (isDemo) delay(150)
+                delay(20)
             }
         }
     }

@@ -87,6 +87,7 @@ class DriveStreamer(
             .put("vehicle", prof?.describe() ?: "")
             .put("vin", prof?.vin ?: "")
             .put("dtcs", JSONArray((session.dtcs.value ?: emptyList()).map { it.code }))
+        session.events.clear()
         append(start.toString())
         sampler = scope.launch { sampleLoop() }
     }
@@ -118,6 +119,10 @@ class DriveStreamer(
                 } else if (stale > 0) {
                     append(JSONObject().put("t", now).put("warn", "keine neuen Werte vom Adapter").toString())
                 }
+            }
+            while (true) {
+                val e = session.events.poll() ?: break
+                append(JSONObject().put("t", System.currentTimeMillis()).put("event", e).toString())
             }
             flush(force = false)
         }
